@@ -6,7 +6,8 @@ This is the employee mobile scope. Company administration, HR approval queues, c
 |---|---|---|
 | Secure sign-in and MFA | /login | POST /identity/login, POST /identity/mfa/verify |
 | Employee identity/profile | /profile | GET /identity/me |
-| Work-window policy | /attendance | GET /work-mode/policy |
+| Optional biometric session unlock | /profile, /splash | OS local authentication + secure storage preference |
+| Work-window policy | all employee routes | GET /work-mode/policy |
 | Attendance and GPS | /attendance | GET /attendance/me, POST /attendance/check-in, POST /attendance/check-out |
 | Office policy | /attendance | GET /hr/office-location/employee |
 | Offline attendance queue | /attendance | Secure local queue; idempotent replay to attendance endpoints |
@@ -14,6 +15,8 @@ This is the employee mobile scope. Company administration, HR approval queues, c
 | Tasks and campaigns | /tasks | GET /tasks |
 | Routes and territories | /routes | GET /routes |
 | Field activity | /activity | GET /locations/activity |
+| Published shifts | /schedules | GET /schedules |
+| Leave and break records | /leave | GET /attendance/leave |
 | Leave, permission, resignation, claims | /requests | GET/POST /hr/requests/me |
 | Claim proof attachment | /requests | Multipart POST /hr/requests/me |
 | Payslips | /payslips | GET /hr/payroll/payslips/me, GET /hr/payroll/payslips/{id}/download |
@@ -23,13 +26,10 @@ This is the employee mobile scope. Company administration, HR approval queues, c
 | Daily work reports | /daily-reports | GET /reports/daily |
 | Onboarding status | /onboarding | GET /hr/onboarding |
 | Expenses | /expenses | GET /expenses |
+| Privacy information | /privacy | GET /privacy |
 
-## Integration gaps requiring backend confirmation
+## Integration gaps
+See [MOBILE_API_GAPS.md](MOBILE_API_GAPS.md). In particular, native bearer-token authentication, signed offline policy verification, device binding/PIN, visit/task command APIs, attendance corrections, push registration and evidence upload need backend contracts before end-to-end release validation.
 
-- Native mobile authentication must return a short-lived bearer token (or explicitly support secure cookie sessions in Flutter); the web contract currently documents cookie/XSRF sessions.
-- Confirm exact work-mode policy fields, signature verification key/algorithm and signed offline policy format. Client-side time checks are only UX controls; the backend must enforce the policy.
-- Confirm attendance idempotency contract and offline event acceptance rules, including whether stale GPS fixes may be replayed.
-- Confirm QR challenge payload schema and server verification endpoint before enabling customer visit QR workflows.
-- Confirm push notification registration endpoint and mobile device binding/enrollment endpoints.
-- Confirm attachment size/type limits, document preview/download endpoints, pagination and error schema.
-- Background work scheduling, app lifecycle restrictions and OS permission declarations must be completed and tested on physical Android/iOS devices.
+## Authorization
+The backend is the authorization boundary. Client-side role visibility and work-window gating are presentation controls only. Every operation must enforce user, tenant, branch, schedule and resource permissions server-side.
