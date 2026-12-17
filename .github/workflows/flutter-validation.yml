@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency:
-  group: flutter-validation-${{ github.ref }}
+  group: flutter-validation-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 permissions:
   contents: write
