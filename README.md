@@ -3,7 +3,7 @@
 Native Flutter employee application for AurqythGuard. This app shares the dark navy, cyan/turquoise, violet and glass-panel design language of the AurqythGuard React frontend; it is not a WebView.
 
 ## Current application areas
-- Secure employee sign-in with MFA challenge support and secure session storage.
+- Secure employee sign-in using tenant code, email, password and optional inline MFA; rotating access/refresh sessions in platform secure storage.
 - Optional OS biometric unlock for a saved session.
 - Role-scoped employee shell and work-window gate.
 - GPS attendance check-in/check-out, optional QR challenge scan, office policy display and secure-storage offline outbox with ordered idempotent replay.
@@ -34,6 +34,11 @@ flutter run --dart-define=API_BASE_URL=https://YOUR-API-HOST/api/v1
 5. Validate with `flutter analyze --fatal-warnings`, `flutter test`, `flutter build apk --debug` and `flutter build ios --simulator --no-codesign` on macOS.
 
 The CI workflow generates missing native scaffolding and persists Android/iOS project files on the development branch. Never commit signing keys, API credentials or production secrets.
+
+## Authentication boundary
+- This employee app uses application-managed authentication only; it does not initiate Microsoft Entra login.
+- Company Owner, Company Admin, HR Admin and FieldGuard Super Admin authenticate through the Entra-enabled web application.
+- The mobile client sends `X-Client-Type: mobile`, persists the API refresh token securely, rotates it after 401 responses and revokes it on sign-out.
 
 ## Backend integration
 See [docs/FEATURE_TRACEABILITY.md](docs/FEATURE_TRACEABILITY.md) and [docs/MOBILE_API_GAPS.md](docs/MOBILE_API_GAPS.md). The API URL default is a placeholder; always provide the actual environment URL with `--dart-define`.
