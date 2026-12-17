@@ -34,8 +34,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     } finally { if (mounted) setState(() => _biometricBusy = false); }
   }
   Future<void> _logout() async {
-    try { await ref.read(apiRepositoryProvider).post('/identity/logout'); } catch (_) {}
-    await ref.read(sessionStoreProvider).clear();
+    final store = ref.read(sessionStoreProvider);
+    final refreshToken = await store.readRefreshToken();
+    try { await ref.read(apiRepositoryProvider).post('/identity/logout', data: {'refreshToken': refreshToken}); } catch (_) {}
+    await store.clear();
     if (mounted) context.go('/login');
   }
   @override
