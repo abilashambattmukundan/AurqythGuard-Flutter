@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/notifications/push_registration_service.dart';
 class PrivacyPage extends ConsumerStatefulWidget{
  const PrivacyPage({super.key});
  @override ConsumerState<PrivacyPage> createState()=>_PrivacyPageState();
@@ -18,7 +19,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage>{
  void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
  Future<void> _save() async{
   setState(()=>_saving=true);
-  try{await ref.read(apiRepositoryProvider).dio.put('/privacy/me',data:{'locationForAttendance':_attendance,'locationForVisits':_visits,'pushNotifications':_push,'productUpdates':_updates});_message('Privacy preferences saved.');}
+  try{final dio=ref.read(apiRepositoryProvider).dio;await dio.put('/privacy/me',data:{'locationForAttendance':_attendance,'locationForVisits':_visits,'pushNotifications':_push,'productUpdates':_updates});if(_push){await PushRegistrationService.register(dio);}else{await PushRegistrationService.unregister(dio);}_message('Privacy preferences saved.');}
   catch(e){_message('Could not save preferences: $e');}
   finally{if(mounted)setState(()=>_saving=false);}
  }
