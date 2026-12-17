@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
@@ -8,7 +10,7 @@ class ExpenseClaimsPage extends ConsumerStatefulWidget{
  @override ConsumerState<ExpenseClaimsPage> createState()=>_ExpenseClaimsPageState();
 }
 class _ExpenseClaimsPageState extends ConsumerState<ExpenseClaimsPage>{
- final _amount=TextEditingController(),_description=TextEditingController();String _currency='INR';bool _sending=false;
+ final _amount=TextEditingController(),_description=TextEditingController();String _currency='INR';bool _sending=false;PlatformFile? _proof;
  late Future<List<Map<String,dynamic>>> _future;
  @override void initState(){super.initState();_future=_load();}
  Future<List<Map<String,dynamic>>> _load()=>ref.read(apiRepositoryProvider).list('/expenses/me');
@@ -16,8 +18,10 @@ class _ExpenseClaimsPageState extends ConsumerState<ExpenseClaimsPage>{
   final amount=double.tryParse(_amount.text);
   if(amount==null||amount<=0||_description.text.trim().isEmpty){_message('Enter a valid amount and description.');return;}
   setState(()=>_sending=true);
-  try{await ref.read(apiRepositoryProvider).post('/expenses',data:{'amount':amount,'currency':_currency,'description':_description.text.trim()});
-   _amount.clear();_description.clear();setState(()=>_future=_load());_message('Expense claim submitted.');
+  try{final response=await ref.read(apiRepositoryProvider).post('/expenses',data:{'amount':amount,'currency':_currency,'description':_description.text.trim()});
+   final claim=Map<String,dynamic>.from(response.data as Map);final id=claim['id']?.toString();
+   if(_proof?.path!=null&&id!=null){final form=FormData.fromMap({'file':await MultipartFile.fromFile(_proof!.path!,filename:_proof!.name)});await ref.read(apiRepositoryProvider).dio.post('/expenses/me/$id/evidence',data:form);}
+   _amount.clear();_description.clear();setState(()=>{_future=_load();_proof=null;});_message(_proof==null?'Expense claim submitted.':'Expense claim and receipt submitted.');
   }catch(e){_message('Expense submission failed: $e');}
   finally{if(mounted)setState(()=>_sending=false);}
  }
@@ -30,6 +34,7 @@ class _ExpenseClaimsPageState extends ConsumerState<ExpenseClaimsPage>{
    TextField(controller:_amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'Amount')),
    const SizedBox(height:8),DropdownButtonFormField<String>(initialValue:_currency,decoration:const InputDecoration(labelText:'Currency'),items:const ['INR','USD','AED','EUR','GBP'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_currency=v??'INR')),
    const SizedBox(height:8),TextField(controller:_description,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Description')),
+   const SizedBox(height:8),OutlinedButton.icon(onPressed:_sending?null:_pickProof,icon:const Icon(Icons.attach_file),label:Text(_proof?.name??'Attach optional receipt')),
    const SizedBox(height:10),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:_sending?null:_submit,child:_sending?const CircularProgressIndicator():const Text('Submit claim'))),
   ])),
   const SizedBox(height:18),const SectionTitle('My claims'),const SizedBox(height:8),
