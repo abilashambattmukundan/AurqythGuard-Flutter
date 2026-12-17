@@ -19,9 +19,9 @@ class _ExpenseClaimsPageState extends ConsumerState<ExpenseClaimsPage>{
   if(amount==null||amount<=0||_description.text.trim().isEmpty){_message('Enter a valid amount and description.');return;}
   setState(()=>_sending=true);
   try{final response=await ref.read(apiRepositoryProvider).post('/expenses',data:{'amount':amount,'currency':_currency,'description':_description.text.trim()});
-   final claim=Map<String,dynamic>.from(response.data as Map);final id=claim['id']?.toString();
-   if(_proof?.path!=null&&id!=null){final form=FormData.fromMap({'file':await MultipartFile.fromFile(_proof!.path!,filename:_proof!.name)});await ref.read(apiRepositoryProvider).dio.post('/expenses/me/$id/evidence',data:form);}
-   _amount.clear();_description.clear();setState(()=>{_future=_load();_proof=null;});_message(_proof==null?'Expense claim submitted.':'Expense claim and receipt submitted.');
+   final claim=Map<String,dynamic>.from(response.data as Map);final id=claim['id']?.toString();final hasProof=_proof?.path!=null;
+   if(hasProof&&id!=null){final form=FormData.fromMap({'file':await MultipartFile.fromFile(_proof!.path!,filename:_proof!.name)});await ref.read(apiRepositoryProvider).dio.post('/expenses/me/$id/evidence',data:form);}
+   _amount.clear();_description.clear();setState(() {_future=_load();_proof=null;});_message(hasProof?'Expense claim and receipt submitted.':'Expense claim submitted.');
   }catch(e){_message('Expense submission failed: $e');}
   finally{if(mounted)setState(()=>_sending=false);}
  }
