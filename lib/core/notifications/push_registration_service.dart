@@ -54,6 +54,10 @@ class PushRegistrationService{
       iOS:DarwinInitializationSettings(),
     );
     await _local.initialize(settings);
+    final android=_local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.createNotificationChannel(const AndroidNotificationChannel(
+      'aurqythguard_alerts','AurqythGuard alerts',
+      description:'Operational employee notifications',importance:Importance.high));
   }
 
   static Future<String> _deviceId() async{
