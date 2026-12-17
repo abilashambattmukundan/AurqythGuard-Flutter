@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../common/api_list_page.dart';
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
