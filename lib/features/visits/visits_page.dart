@@ -13,7 +13,7 @@ class VisitsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const DefaultTabController(
     length: 5,
-    child: const Column(
+    child: Column(
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
