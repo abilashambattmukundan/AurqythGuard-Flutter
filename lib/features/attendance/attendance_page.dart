@@ -52,7 +52,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   bool get _withinWindow {
     final policy = _policy;
     if (policy == null) return false;
-    if (policy['enabled'] == false || policy['workModeEnabled'] == false) return false;
+    if (policy['enabled'] == false || policy['workModeEnabled'] == false) return true;
     final start = (policy['startTime'] ?? policy['workStart'] ?? '').toString();
     final end = (policy['endTime'] ?? policy['workEnd'] ?? '').toString();
     if (!RegExp(r'^\d{2}:\d{2}$').hasMatch(start) || !RegExp(r'^\d{2}:\d{2}$').hasMatch(end)) return false;
