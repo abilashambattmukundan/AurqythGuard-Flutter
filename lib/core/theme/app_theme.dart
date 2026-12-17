@@ -28,10 +28,11 @@ ThemeData buildAppTheme() {
     brightness: Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.bg,
-    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme).copyWith(
-      displayLarge: GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -1.1, color: AppColors.text),
-      headlineLarge: GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.8, color: AppColors.text),
-      titleLarge: GoogleFonts.spaceGrotesk(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.text),
+    fontFamily: GoogleFonts.dmSans().fontFamily,
+    textTheme: ThemeData.dark().textTheme.copyWith(
+      displayLarge: ThemeData.dark().textTheme.displayLarge?.copyWith(fontFamily: GoogleFonts.spaceGrotesk().fontFamily, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -1.1, color: AppColors.text),
+      headlineLarge: ThemeData.dark().textTheme.headlineLarge?.copyWith(fontFamily: GoogleFonts.spaceGrotesk().fontFamily, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.8, color: AppColors.text),
+      titleLarge: ThemeData.dark().textTheme.titleLarge?.copyWith(fontFamily: GoogleFonts.spaceGrotesk().fontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.text),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.bg,
