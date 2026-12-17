@@ -6,7 +6,7 @@
 4. Run the app with the backend URL supplied at build/run time:
 
 ```sh
-flutter run --dart-define=API_BASE_URL=https://YOUR-API-HOST/api/v1
+flutter run --dart-define=DEMO_MODE=false --dart-define=API_BASE_URL=https://YOUR-API-HOST/api/v1
 ```
 
 5. Validate with `flutter analyze --fatal-infos`, `flutter test` and `flutter build apk --debug`.
