@@ -10,6 +10,8 @@ class SessionStore {
     await _storage.write(key: 'access_token', value: token);
     await _storage.write(key: 'profile', value: profile.toString());
   }
+  Future<bool> biometricEnabled() async => (await _storage.read(key: 'biometric_enabled')) == 'true';
+  Future<void> setBiometricEnabled(bool enabled) => _storage.write(key: 'biometric_enabled', value: enabled ? 'true' : 'false');
   Future<void> clear() async {
     await _storage.delete(key: 'access_token');
     await _storage.delete(key: 'profile');
