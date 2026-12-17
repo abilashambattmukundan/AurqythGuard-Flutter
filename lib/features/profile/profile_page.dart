@@ -6,6 +6,7 @@ import '../../core/network/api_data.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/notifications/push_registration_service.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -36,6 +37,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _logout() async {
     final store = ref.read(sessionStoreProvider);
     final refreshToken = await store.readRefreshToken();
+    await PushRegistrationService.unregister(ref.read(apiRepositoryProvider).dio);
     try { await ref.read(apiRepositoryProvider).post('/identity/logout', data: {'refreshToken': refreshToken}); } catch (_) {}
     await store.clear();
     if (mounted) context.go('/login');
