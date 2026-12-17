@@ -37,16 +37,16 @@ jobs:
               p = kotlin
               s = p.read_text()
               if 'isCoreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+                  s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
               if 'coreLibraryDesugaring(' not in s:
-                  s = s.replace('dependencies {', 'dependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
+                  s = s.replace('dependencies {', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
           elif groovy.exists():
               p = groovy
               s = p.read_text()
               if 'coreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+                  s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
               if 'coreLibraryDesugaring ' not in s:
-                  s = s.replace('dependencies {', "dependencies {\\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
+                  s = s.replace('dependencies {', "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
           else:
               raise SystemExit('Android app Gradle build file was not generated.')
           p.write_text(s)
