@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../common/api_tabbed_page.dart';
 class ExpensesPage extends StatelessWidget {
   const ExpensesPage({super.key});
