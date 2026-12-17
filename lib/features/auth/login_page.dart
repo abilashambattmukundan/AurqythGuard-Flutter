@@ -5,49 +5,76 @@ import 'package:go_router/go_router.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
+import 'login_request.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
 }
+
 class _LoginPageState extends ConsumerState<LoginPage> {
+  final _tenantCode = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _mfa = TextEditingController();
   bool _showPassword = false, _loading = false;
-  String? _challengeId, _error;
+  String? _error;
+
   Future<void> _submit() async {
+    if (_tenantCode.text.trim().isEmpty || _email.text.trim().isEmpty || _password.text.isEmpty) {
+      setState(() => _error = 'Enter your tenant code, work email and password.');
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
       final dio = ref.read(dioProvider);
-      final response = _challengeId == null
-        ? await dio.post('/identity/login', data: {'email': _email.text.trim(), 'password': _password.text})
-        : await dio.post('/identity/mfa/verify', data: {'challengeId': _challengeId, 'code': _mfa.text.trim()});
+      final response = await dio.post('/identity/login', data: buildMobileLoginPayload(
+        tenantCode: _tenantCode.text,
+        email: _email.text,
+        password: _password.text,
+        mfaCode: _mfa.text,
+      ));
       final data = Map<String, dynamic>.from(response.data as Map);
-      if (_challengeId == null && data['requiresMfa'] == true) {
-        _challengeId = data['challengeId']?.toString();
-        if (_challengeId == null) throw StateError('MFA challenge identifier missing.');
-        setState(() {});
-        return;
-      }
       final session = Map<String, dynamic>.from((data['session'] as Map?) ?? data);
       final token = (session['accessToken'] ?? session['token'])?.toString();
+      final refreshToken = session['refreshToken']?.toString();
       if (token == null || token.isEmpty) {
-        throw StateError('Mobile API must return a short-lived access token.');
+        throw StateError('The mobile API did not return an access token.');
       }
-      await ref.read(sessionStoreProvider).saveSession(token: token, profile: session);
+      if (refreshToken == null || refreshToken.isEmpty) {
+        throw StateError('The mobile API did not return a rotating refresh token.');
+      }
+      final profile = Map<String, dynamic>.from(session)
+        ..remove('accessToken')
+        ..remove('refreshToken')
+        ..remove('token');
+      await ref.read(sessionStoreProvider).saveSession(
+        token: token,
+        refreshToken: refreshToken,
+        profile: profile,
+      );
       if (mounted) context.go('/home');
     } on DioException catch (e) {
       setState(() => _error = e.response?.statusCode == 401
-        ? 'The email or password is incorrect.'
+        ? 'Sign-in failed. Check your tenant code, email, password and authenticator code.'
         : 'Unable to sign in. Check your connection or contact your administrator.');
     } catch (e) {
       setState(() => _error = e.toString().replaceFirst('Bad state: ', ''));
-    } finally { if (mounted) setState(() => _loading = false); }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
+
   @override
-  void dispose() { _email.dispose(); _password.dispose(); _mfa.dispose(); super.dispose(); }
+  void dispose() {
+    _tenantCode.dispose();
+    _email.dispose();
+    _password.dispose();
+    _mfa.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Stack(children: [
@@ -73,53 +100,70 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const Text('Bring clarity to', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, height: 1.1)),
             const Text('every move.', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: AppColors.cyan)),
             const SizedBox(height: 12),
-            const Text('Your secure workspace for attendance, visits and trusted field operations.',
+            const Text('Secure employee access for attendance, visits and trusted field operations.',
               style: TextStyle(color: AppColors.muted, height: 1.5)),
             const SizedBox(height: 30),
             GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(_challengeId == null ? 'Sign in to your workspace' : 'Verify your identity',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const Text('Sign in to your workspace', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 7),
               const Text('Use the account provided by your organisation.', style: TextStyle(color: AppColors.muted, fontSize: 12)),
               const SizedBox(height: 22),
-              if (_challengeId == null) ...[
-                const Text('Work email'),
-                const SizedBox(height: 7),
-                TextField(controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(hintText: 'you@company.com')),
-                const SizedBox(height: 16),
-                const Text('Password'),
-                const SizedBox(height: 7),
-                TextField(controller: _password, obscureText: !_showPassword, autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(hintText: 'Enter your password', suffixIcon: IconButton(
-                    onPressed: () => setState(() => _showPassword = !_showPassword),
-                    icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility)))),
-              ] else ...[
-                const Text('Authentication code'),
-                const SizedBox(height: 7),
-                TextField(controller: _mfa, keyboardType: TextInputType.number, decoration: const InputDecoration(hintText: 'One-time verification code')),
-                TextButton(onPressed: () => setState(() { _challengeId = null; _mfa.clear(); }), child: const Text('Back to sign in')),
+              const Text('Tenant code'),
+              const SizedBox(height: 7),
+              TextField(
+                controller: _tenantCode,
+                textCapitalization: TextCapitalization.characters,
+                autofillHints: const [AutofillHints.organizationName],
+                decoration: const InputDecoration(hintText: 'COMPANY'),
+                onChanged: (value) {
+                  final normalized = value.toUpperCase();
+                  if (value != normalized) {
+                    _tenantCode.value = _tenantCode.value.copyWith(
+                      text: normalized,
+                      selection: TextSelection.collapsed(offset: normalized.length),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              const Text('Work email'),
+              const SizedBox(height: 7),
+              TextField(controller: _email, keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.username],
+                decoration: const InputDecoration(hintText: 'you@company.com')),
+              const SizedBox(height: 16),
+              const Text('Password'),
+              const SizedBox(height: 7),
+              TextField(controller: _password, obscureText: !_showPassword,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(hintText: 'Enter your password', suffixIcon: IconButton(
+                  onPressed: () => setState(() => _showPassword = !_showPassword),
+                  icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility)))),
+              const SizedBox(height: 16),
+              const Text('Authenticator / recovery code (if enabled)'),
+              const SizedBox(height: 7),
+              TextField(controller: _mfa, keyboardType: TextInputType.text,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                decoration: const InputDecoration(hintText: 'Enter your verification code')),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(_error!, style: const TextStyle(color: AppColors.red)),
               ],
-              if (_error != null) ...[const SizedBox(height: 12), Text(_error!, style: const TextStyle(color: AppColors.red))],
               const SizedBox(height: 20),
               ElevatedButton(onPressed: _loading ? null : _submit, child: _loading
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(_challengeId == null ? 'Sign in securely' : 'Verify and continue')),
+                : const Text('Sign in securely')),
               const SizedBox(height: 16),
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.verified_user_outlined, size: 15, color: AppColors.green),
-                  SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      'Protected sign-in · Organisation-managed access',
-                      textAlign: TextAlign.center,
-                      softWrap: true,
-                      style: TextStyle(fontSize: 10, color: AppColors.muted),
-                    ),
-                  ),
-                ],
-              ),
+              const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.verified_user_outlined, size: 15, color: AppColors.green),
+                SizedBox(width: 7),
+                Expanded(child: Text(
+                  'Protected sign-in · Organisation-managed access',
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  style: TextStyle(fontSize: 10, color: AppColors.muted),
+                )),
+              ]),
             ])),
             const SizedBox(height: 24),
             const Center(child: Text('© AurqythGuard · Secure field operations', style: TextStyle(color: AppColors.muted, fontSize: 10))),
@@ -128,6 +172,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       )),
     ]),
   );
+
   Widget _glow(double size, Color color) => Container(width: size, height: size,
     decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .07),
       boxShadow: [BoxShadow(color: color.withValues(alpha: .12), blurRadius: 90, spreadRadius: 25)]));
