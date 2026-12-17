@@ -35,8 +35,9 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
     if(mounted)setState(()=>_loading=true);
     try{
       final dio=ref.read(dioProvider);
-      final results=await Future.wait([dio.get('/attendance/me'),ref.read(apiRepositoryProvider).get('/identity/me')]);
-      final raw=results[0].data;
+      final attendanceResponse=await dio.get('/attendance/me');
+      final identity=await ref.read(apiRepositoryProvider).get('/identity/me');
+      final raw=attendanceResponse.data;
       final rows=raw is List?raw.whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList():recordsFrom(raw);
       rows.sort((a,b)=>(DateTime.tryParse(fieldValue(a,['occurredAt']))??DateTime(1970)).compareTo(DateTime.tryParse(fieldValue(b,['occurredAt']))??DateTime(1970)));
       final now=DateTime.now();
@@ -44,7 +45,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
       String? checkIn,checkOut;String lastEvent='';
       for(final e in today){final t=fieldValue(e,['eventType']).toLowerCase();lastEvent=t;if(t=='checkin')checkIn=fieldValue(e,['occurredAt']);if(t=='checkout')checkOut=fieldValue(e,['occurredAt']);}
       _attendance={'checkInAt':checkIn,'checkOutAt':checkOut,'lastEvent':lastEvent,'status':today.isEmpty?'Not checked in':fieldValue(today.last,['status'])};
-      _identity=Map<String,dynamic>.from(results[1].data as Map);
+      _identity=identity;
       _pending=(await ref.read(attendanceOutboxProvider).pending()).length;
       _error=null;
     }catch(e){_error=e.toString();}
