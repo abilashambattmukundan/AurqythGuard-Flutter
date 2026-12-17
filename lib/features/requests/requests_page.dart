@@ -13,7 +13,7 @@ class RequestsPage extends ConsumerStatefulWidget {
 }
 class _RequestsPageState extends ConsumerState<RequestsPage> {
   String _type = 'leave';
-  final _reason = TextEditingController(), _from = TextEditingController(), _to = TextEditingController(), _amount = TextEditingController();
+  final _reason = TextEditingController(), _from = TextEditingController(), _to = TextEditingController(), _amount = TextEditingController(), _startTime = TextEditingController(), _endTime = TextEditingController();
   PlatformFile? _proof;
   bool _sending = false;
   List<Map<String, dynamic>> _history = [];
@@ -41,14 +41,14 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
       } else {
         await dio.post('/hr/requests/me', data: {'type': _type, 'reason': _reason.text.trim(), 'fromDate': _from.text, 'toDate': _to.text});
       }
-      _reason.clear(); _from.clear(); _to.clear(); _amount.clear(); _proof = null;
+      _reason.clear(); _from.clear(); _to.clear(); _amount.clear(); _startTime.clear(); _endTime.clear(); _proof = null;
       await _load(); _message('Your request was submitted.');
     } on DioException { _message('Request could not be submitted. Please check your details and retry.'); }
     finally { if (mounted) setState(() => _sending = false); }
   }
   void _message(String text) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text))); }
   @override
-  void dispose() { _reason.dispose(); _from.dispose(); _to.dispose(); _amount.dispose(); super.dispose(); }
+  void dispose() { _reason.dispose(); _from.dispose(); _to.dispose(); _amount.dispose(); _startTime.dispose(); _endTime.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
     const SectionTitle('My requests', subtitle: 'Leave, permission, resignation and expense claims.'),
@@ -56,14 +56,14 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
     GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('New request', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
       const SizedBox(height: 13),
-      DropdownButtonFormField<String>(value: _type, decoration: const InputDecoration(labelText: 'Request type'),
+      DropdownButtonFormField<String>(key: ValueKey(_type), initialValue: _type, decoration: const InputDecoration(labelText: 'Request type'),
         items: const [
           DropdownMenuItem(value: 'leave', child: Text('Leave')),
           DropdownMenuItem(value: 'permission', child: Text('Permission')),
           DropdownMenuItem(value: 'resignation', child: Text('Resignation')),
           DropdownMenuItem(value: 'claim', child: Text('Expense claim')),
         ], onChanged: (v) { if (v != null) setState(() { _type = v; _load(); }); }),
-      if (_type != 'resignation') ...[
+      if (_type == 'permission') ...[\n        const SizedBox(height: 12),\n        TextField(controller: _startTime, readOnly: true, decoration: const InputDecoration(labelText: 'Permission start time', suffixIcon: Icon(Icons.schedule)),\n          onTap: () async { final t = await showTimePicker(context: context, initialTime: TimeOfDay.now()); if (t != null) _startTime.text = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}'; }),\n        const SizedBox(height: 12),\n        TextField(controller: _endTime, readOnly: true, decoration: const InputDecoration(labelText: 'Permission end time', suffixIcon: Icon(Icons.schedule)),\n          onTap: () async { final t = await showTimePicker(context: context, initialTime: TimeOfDay.now()); if (t != null) _endTime.text = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}'; }),\n      ] else if (_type != 'resignation') ...[
         const SizedBox(height: 12),
         TextField(controller: _from, readOnly: true, decoration: const InputDecoration(labelText: 'From date / start', suffixIcon: Icon(Icons.calendar_today)),
           onTap: () async { final d = await showDatePicker(context: context, firstDate: DateTime(2020), lastDate: DateTime(2100), initialDate: DateTime.now()); if (d != null) _from.text = d.toIso8601String().substring(0, 10); }),
