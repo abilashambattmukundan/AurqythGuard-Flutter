@@ -7,7 +7,7 @@ class RoutesPage extends StatelessWidget {
   const RoutesPage({super.key});
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
+  Widget build(BuildContext context) => const DefaultTabController(
     length: 3,
     child: const Column(
       children: [
