@@ -5,11 +5,8 @@ on:
   push:
     branches: [main, development/flutter-app]
   workflow_dispatch:
-concurrency:
-  group: flutter-validation-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   analyze-test-android:
     runs-on: ubuntu-latest
@@ -21,6 +18,10 @@ jobs:
           cache: true
       - name: Generate Android and iOS platform scaffolding
         run: flutter create . --platforms=android,ios --project-name aurqythguard
+      - name: Restore app permission declarations
+        run: |
+          cp tool/platform-templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp tool/platform-templates/Info.plist ios/Runner/Info.plist
       - name: Resolve packages
         run: flutter pub get
       - name: Static analysis
@@ -29,6 +30,16 @@ jobs:
         run: flutter test --reporter expanded
       - name: Android debug build
         run: flutter build apk --debug
+      - name: Persist generated Android and iOS projects
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development/flutter-app'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android ios
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(flutter): add generated Android and iOS platform projects"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
   ios-build:
     runs-on: macos-latest
     steps:
@@ -39,6 +50,8 @@ jobs:
           cache: true
       - name: Generate iOS platform scaffolding
         run: flutter create . --platforms=ios --project-name aurqythguard
+      - name: Restore iOS permission declarations
+        run: cp tool/platform-templates/Info.plist ios/Runner/Info.plist
       - name: Resolve packages
         run: flutter pub get
       - name: iOS simulator build
