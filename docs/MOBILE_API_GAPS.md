@@ -1,49 +1,39 @@
 # Mobile API integration gaps
 
-The Flutter employee client now uses the backend's native mobile authentication contract. The remaining items below are API capabilities that still require backend implementation or a separately agreed contract.
+This document is reconciled against the current backend route map. It distinguishes working contracts from unsupported product capabilities so the mobile client does not silently call guessed endpoints.
 
-## Implemented authentication and session contract
+## Implemented native session contract
+- POST /api/v1/identity/login accepts tenantCode, email, password and optional inline mfaCode.
+- The mobile client sends X-Client-Type: mobile and receives a JSON accessToken/refreshToken pair.
+- POST /api/v1/identity/refresh accepts { refreshToken } and rotates the token pair.
+- POST /api/v1/identity/logout revokes the refresh token.
+- GET /api/v1/identity/me returns the authoritative employee identity.
+- Administrator roles use the Entra-authenticated web application; Flutter remains an employee client.
 
-- `POST /api/v1/identity/login` requires `tenantCode`, `email`, `password` and optional `mfaCode`. MFA is verified in the same login request; there is no two-step `/identity/mfa/verify` endpoint.
-- The Flutter client sends `X-Client-Type: mobile`. The API returns a short-lived `accessToken` and a rotating JSON `refreshToken`; the client stores both only in platform secure storage.
-- `POST /api/v1/identity/refresh` accepts `{ "refreshToken": "..." }`, rotates the refresh token and returns a new access/refresh token pair.
-- `POST /api/v1/identity/logout` revokes the supplied refresh token and clears the server session.
-- `GET /api/v1/identity/me` validates the AurqythGuard access token and returns the authoritative employee, tenant, branch, role and permission identity.
-- The mobile application is for employees and other non-administrator accounts. Company Owner, Company Admin, HR Admin and FieldGuard Super Admin must use the Entra-authenticated web application; backend password login rejects those roles.
-- The client retries one failed authenticated request after a successful refresh. Failed or replayed refresh clears the local session.
+## Implemented employee contracts
+- Attendance: GET /attendance/me; POST /attendance/events; POST /attendance/sync; POST /attendance/qr-challenges; POST /attendance/qr-redeem; GET/POST /attendance/corrections/me and /attendance/corrections.
+- Leave: GET /leave/me; POST /leave.
+- Tasks: GET /tasks/me; PATCH /tasks/{taskId}/status.
+- Visits: GET /visits/me; PATCH /visits/{visitId} with start or complete action.
+- Expenses: GET /expenses/me; POST /expenses.
+- Payroll: GET /payroll/me (published records only).
+- Documents: GET /documents/me; GET /documents/{documentId}; DELETE /documents/{documentId} (manager permission).
+- Devices: POST /devices; GET /devices (employee.read); DELETE /devices/{deviceId}.
 
-## Remaining authentication and device trust
+## Required client behavior
+- Attendance events must use EventType (CheckIn, CheckOut, BreakStart, BreakEnd), OccurredAt, Source (Gps, Qr, Pin, Manager, OfflineSync), IdempotencyKey and optional GPS coordinates/accuracy.
+- QR redemption requires BranchId, Token, IdempotencyKey and OccurredAt. QR challenges are single-use and expire server-side.
+- Offline attendance must preserve order and idempotency keys. The current single-event endpoint supports OfflineSync source; batch sync is also available for 1–50 events and returns per-event outcomes.
+- Employee self-service collection routes must use /me endpoints, not manager collection endpoints.
+- Refresh token rotation and retry must remain single-flight; failed/replayed refresh must clear the local session.
+- Device enrollment and PIN/attestation trust are not yet integrated in Flutter. Biometric unlock is local OS protection, not server authentication.
 
-- Device enrollment/binding with device identifier, platform, app version, attestation/trust status, approval, loss and revocation lifecycle.
-- Employee PIN enrollment, secure server-side hash verification, rate limits, lockout and recovery.
-- Biometric unlock is local OS authentication protecting an already-issued session; it is not a replacement for server authentication.
-
-## Work schedule and attendance
-
-- Signed offline work-mode policy schema including employee/tenant scope, timezone, shift dates, weekdays, start/end, breaks, policy version, issued/expiry timestamps and signature verification key/algorithm.
-- Explicit offline attendance acceptance rules, trusted timestamp policy, GPS accuracy limits, idempotency retention and conflict responses.
-- Server-side schedule, branch geofence, shift, break, overtime and duplicate check-in validation.
-- Employee attendance history and correction submission endpoints.
-- Break start/end and permission-window APIs.
-
-## Visits and task execution
-
-- Visit lifecycle commands: start visit, pause/resume, complete visit and submit outcome.
-- Customer QR challenge issuance/verification, dynamic expiry, OTP fallback and customer confirmation.
-- Visit evidence upload (camera/photo/document), evidence metadata, upload retry and integrity hash.
-- Task detail and status transition commands, comments, checklists and attachments.
-- Daily report create/update/submit endpoints.
-- Customer discovery/duplicate review workflows if included in the employee role.
-
-## Messaging and files
-
-- Push token registration, rotation and revocation for Android/iOS; notification deep-link payload schema.
-- Document preview/download endpoint and attachment size/type limits.
-- Claim proof upload contract, malware scanning status and retry/idempotency behaviour.
-- Pagination, filtering, sorting, correlation IDs and a standard validation/error response schema for all mobile collections.
+## Backend work still required before all product features can be called complete
+Customer discovery/CRM, customer verification OTP/QR, visit evidence upload, task campaigns/checklists/attachments, route/territory planning, support tickets, notification inbox and push-token registration, signed offline work-mode policy, shift/break self-service, schedule exceptions, reimbursements, PDF payslips, e-signature, onboarding, privacy preference APIs, daily reporting and productivity analytics are not exposed by the current backend route map. Do not invent endpoints or simulate server success for these capabilities.
 
 ## Release gates
-
-- Do not mark end-to-end integration complete until the backend implements and tests the remaining contracts above.
-- Client-side schedule checks and navigation gates are UX controls only. The backend must enforce authorization, time windows, tenant/branch scope, geofence validation and event integrity.
-- Do not enable background location collection. Location is requested for an explicit, authorized attendance or visit action only.
+- Verify each mobile request/response against the backend contract and test authorization for employee, tenant and branch isolation.
+- Validate online and offline attendance replay, QR single-use behavior, refresh rotation, device lifecycle and API error recovery.
+- Complete Android and iOS builds and tests on the same final commit.
+- End-to-end integration requires a deployed API and test employee/tenant data. It cannot be proven by static analysis or a demo interceptor.
+- Do not enable background location collection; request location only for explicit attendance or visit actions.
