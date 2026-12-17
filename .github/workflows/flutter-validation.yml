@@ -26,6 +26,31 @@ jobs:
           cp tool/platform-templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp tool/platform-templates/Info.plist ios/Runner/Info.plist
           cp tool/platform-templates/MainActivity.kt android/app/src/main/kotlin/com/example/aurqythguard/MainActivity.kt
+      - name: Enable Android core library desugaring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          app = Path('android/app')
+          groovy = app / 'build.gradle'
+          kotlin = app / 'build.gradle.kts'
+          if kotlin.exists():
+              p = kotlin
+              s = p.read_text()
+              if 'isCoreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+              if 'coreLibraryDesugaring(' not in s:
+                  s = s.replace('dependencies {', 'dependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
+          elif groovy.exists():
+              p = groovy
+              s = p.read_text()
+              if 'coreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+              if 'coreLibraryDesugaring ' not in s:
+                  s = s.replace('dependencies {', "dependencies {\\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
+          else:
+              raise SystemExit('Android app Gradle build file was not generated.')
+          p.write_text(s)
+          PY
       - name: Resolve packages
         run: flutter pub get
       - name: Static analysis
