@@ -28,7 +28,7 @@ jobs:
           cp tool/platform-templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp tool/platform-templates/Info.plist ios/Runner/Info.plist
           cp tool/platform-templates/MainActivity.kt android/app/src/main/kotlin/com/example/aurqythguard/MainActivity.kt
-      - name: Enable Android core library desugaring
+      - name: Configure Android SDK and core library desugaring
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -41,7 +41,7 @@ jobs:
           s = p.read_text()
           is_kotlin = p.suffix == '.kts'
           if is_kotlin:
-              s = re.sub(r'compileSdk\\s*=\\s*flutter\\.compileSdkVersion', 'compileSdk = 36', s, count=1)
+              s = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', s, count=1)
               if 'isCoreLibraryDesugaringEnabled' not in s:
                   s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
               dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
@@ -51,7 +51,7 @@ jobs:
                   else:
                       s += '\ndependencies {\n    ' + dependency + '\n}\n'
           else:
-              s = re.sub(r'compileSdkVersion\\s+flutter\\.compileSdkVersion', 'compileSdkVersion 36', s, count=1)
+              s = re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36', s, count=1)
               if 'coreLibraryDesugaringEnabled' not in s:
                   s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
               dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
@@ -60,8 +60,10 @@ jobs:
                       s = s.replace('dependencies {', 'dependencies {\n    ' + dependency, 1)
                   else:
                       s += '\ndependencies {\n    ' + dependency + '\n}\n'
+          if 'compileSdk = 36' not in s and 'compileSdkVersion 36' not in s:
+              raise SystemExit('Failed to set Android compile SDK to API 36.')
           p.write_text(s)
-          print(f'Configured compileSdk 36 and core library desugaring in {p}')
+          print(f'Configured Android API 36 and core library desugaring in {p}')
           PY
       - name: Install Android API 36 platform
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
@@ -80,15 +82,6 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          PY
-      - name: Resolve packages
-        run: flutter pub get
-      - name: Static analysis
-        run: flutter analyze --fatal-warnings
-      - name: Unit and widget tests
-        run: flutter test --reporter expanded
-      - name: Android debug build
-        run: flutter build apk --debug
       - name: Persist generated Android and iOS projects
         if: (github.event_name == 'push' && github.ref == 'refs/heads/development/flutter-app') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
         run: |
