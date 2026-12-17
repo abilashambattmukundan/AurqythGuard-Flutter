@@ -34,7 +34,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       centerTitle: false,
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.surface.withValues(alpha: .92),
       elevation: 0,
       shape: RoundedRectangleBorder(
