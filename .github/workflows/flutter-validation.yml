@@ -33,25 +33,32 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           app = Path('android/app')
-          groovy = app / 'build.gradle'
-          kotlin = app / 'build.gradle.kts'
-          if kotlin.exists():
-              p = kotlin
-              s = p.read_text()
-              if 'isCoreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
-              if 'coreLibraryDesugaring(' not in s:
-                  s = s.replace('dependencies {', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
-          elif groovy.exists():
-              p = groovy
-              s = p.read_text()
-              if 'coreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
-              if 'coreLibraryDesugaring ' not in s:
-                  s = s.replace('dependencies {', "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
-          else:
+          candidates = [app / 'build.gradle.kts', app / 'build.gradle']
+          p = next((candidate for candidate in candidates if candidate.exists()), None)
+          if p is None:
               raise SystemExit('Android app Gradle build file was not generated.')
+          s = p.read_text()
+          is_kotlin = p.suffix == '.kts'
+          if is_kotlin:
+              if 'isCoreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+              dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+              if dependency not in s:
+                  if 'dependencies {' in s:
+                      s = s.replace('dependencies {', 'dependencies {\\n    ' + dependency, 1)
+                  else:
+                      s += '\\ndependencies {\\n    ' + dependency + '\\n}\\n'
+          else:
+              if 'coreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+              dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+              if dependency not in s:
+                  if 'dependencies {' in s:
+                      s = s.replace('dependencies {', 'dependencies {\\n    ' + dependency, 1)
+                  else:
+                      s += '\\ndependencies {\\n    ' + dependency + '\\n}\\n'
           p.write_text(s)
+          print(f'Configured core library desugaring in {p}')
           PY
       - name: Resolve packages
         run: flutter pub get
