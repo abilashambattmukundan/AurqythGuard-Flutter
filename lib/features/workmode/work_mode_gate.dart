@@ -38,12 +38,7 @@ class _WorkModeGateState extends ConsumerState<WorkModeGate> with WidgetsBinding
     if (p['allowSelfServiceOutsideWorkWindow'] == true) return true;
     final start = (p['startTime'] ?? p['workStart'] ?? '').toString();
     final end = (p['endTime'] ?? p['workEnd'] ?? '').toString();
-    if (!RegExp(r'^\d{2}:\d{2}$').hasMatch(start) || !RegExp(r'^\d{2}:\d{2}$').hasMatch(end)) return false;
-    final now = TimeOfDay.now();
-    final current = now.hour * 60 + now.minute;
-    final from = int.parse(start.substring(0, 2)) * 60 + int.parse(start.substring(3));
-    final to = int.parse(end.substring(0, 2)) * 60 + int.parse(end.substring(3));
-    return from <= to ? current >= from && current <= to : current >= from || current <= to;
+    return WorkSchedule.isWithinWindow(now: DateTime.now(), start: start, end: end);
   }
   @override
   Widget build(BuildContext context) {
