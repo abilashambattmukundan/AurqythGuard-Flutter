@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/network/employee_navigation.dart';
 import '../workmode/work_mode_gate.dart';
 
 class AppShell extends ConsumerWidget {
@@ -9,15 +10,17 @@ class AppShell extends ConsumerWidget {
   final Widget child;
   final String location;
   static const _destinations = [
-    ('/home', 'Home', Icons.grid_view_rounded),
-    ('/visits', 'Visits', Icons.location_on_outlined),
-    ('/tasks', 'Tasks', Icons.checklist_rounded),
-    ('/more', 'More', Icons.apps_rounded),
-    ('/profile', 'Profile', Icons.person_outline_rounded),
+    ('/home', 'Home', Icons.grid_view_rounded, 'overview'),
+    ('/visits', 'Visits', Icons.location_on_outlined, 'customers-visits'),
+    ('/tasks', 'Tasks', Icons.checklist_rounded, 'tasks'),
+    ('/more', 'More', Icons.apps_rounded, ''),
+    ('/profile', 'Profile', Icons.person_outline_rounded, ''),
   ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = _destinations.indexWhere((d) => d.$1 == location);
+    final allowed = ref.watch(employeeModuleIdsProvider).valueOrNull ?? fieldEmployeeFallbackModules;
+    final destinations = _destinations.where((d) => d.$4.isEmpty || allowed.contains(d.$4)).toList();
+    final selected = destinations.indexWhere((d) => d.$1 == location);
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
@@ -37,10 +40,10 @@ class AppShell extends ConsumerWidget {
       body: WorkModeGate(child: child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
-        onDestinationSelected: (i) => context.go(_destinations[i].$1),
+        onDestinationSelected: (i) => context.go(destinations[i].$1),
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.cyan.withValues(alpha: .14),
-        destinations: _destinations.map((d) => NavigationDestination(icon: Icon(d.$3), label: d.$2)).toList(),
+        destinations: destinations.map((d) => NavigationDestination(icon: Icon(d.$3), label: d.$2)).toList(),
       ),
     );
   }
