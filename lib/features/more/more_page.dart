@@ -14,6 +14,8 @@ class MorePage extends StatelessWidget {
     ('Activity','/activity',Icons.timeline),
     ('Onboarding','/onboarding',Icons.fact_check_outlined),
     ('Privacy & data','/privacy',Icons.shield_outlined),
+    ('My schedule','/schedules',Icons.schedule_outlined),
+    ('Leave & breaks','/leave',Icons.event_available_outlined),
     ('Support','/support',Icons.support_agent),
     ('Notifications','/notifications',Icons.notifications_none),
   ];
