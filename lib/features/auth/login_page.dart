@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/notifications/push_registration_service.dart';
 import '../../core/widgets/glass_card.dart';
 import 'login_request.dart';
 
@@ -54,6 +55,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         refreshToken: refreshToken,
         profile: profile,
       );
+      await PushRegistrationService.register(dio);
       if (mounted) context.go('/home');
     } on DioException catch (e) {
       setState(() => _error = e.response?.statusCode == 401
