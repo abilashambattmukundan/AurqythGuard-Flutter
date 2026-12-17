@@ -14,8 +14,9 @@ class _CustomerVerificationPageState extends ConsumerState<CustomerVerificationP
  Future<void> _request() async{
   if(_reference.text.trim().isEmpty||_email.text.trim().isEmpty){_message('Enter customer reference and email.');return;}
   setState(()=>_busy=true);
-  try{final r=await ref.read(apiRepositoryProvider).post('/customer-verifications/challenges',data:{'customerReference':_reference.text.trim(),'email':_email.text.trim()});
-   setState(()=>{_challengeId=r['id']?.toString(),_expires=DateTime.tryParse(r['expiresAt']?.toString()??''),_verified=false,_code.clear()});
+  try{final response=await ref.read(apiRepositoryProvider).post('/customer-verifications/challenges',data:{'customerReference':_reference.text.trim(),'email':_email.text.trim()});
+   final r=Map<String,dynamic>.from(response.data as Map);
+   setState(() {_challengeId=r['id']?.toString();_expires=DateTime.tryParse(r['expiresAt']?.toString()??'');_verified=false;_code.clear();});
    _message('Verification code delivery has been queued. It expires in five minutes.');
   }catch(e){_message('Could not start verification: $e');}
   finally{if(mounted)setState(()=>_busy=false);}
