@@ -4,7 +4,7 @@ This is the employee mobile scope. Company administration, HR approval queues, c
 
 | Employee capability | Mobile route | API contract |
 |---|---|---|
-| Secure sign-in and MFA | /login | POST /identity/login, POST /identity/mfa/verify |
+| Secure sign-in and inline MFA | /login | POST /identity/login (tenantCode, email, password, optional mfaCode); POST /identity/refresh; POST /identity/logout |
 | Employee identity/profile | /profile | GET /identity/me |
 | Permission-scoped navigation | app shell | GET /identity/me/navigation |
 | Optional biometric session unlock | /profile, /splash | OS local authentication + secure storage preference |
@@ -35,7 +35,10 @@ This is the employee mobile scope. Company administration, HR approval queues, c
 | Privacy information | /privacy | GET /privacy |
 
 ## Integration gaps
-See [MOBILE_API_GAPS.md](MOBILE_API_GAPS.md). Key gaps are native bearer-token authentication, signed offline policy verification, device binding/PIN, visit/task command APIs, attendance correction submission, push registration and visit evidence upload. Read-only data views do not imply that the corresponding field action is complete.
+See [MOBILE_API_GAPS.md](MOBILE_API_GAPS.md). Key gaps are signed offline policy verification, device binding/PIN, visit/task command APIs, attendance correction submission, push registration and visit evidence upload. Native mobile bearer-token authentication and rotating refresh sessions are implemented; administrators use Entra through the web application. Read-only data views do not imply that the corresponding field action is complete.
+
+## Authentication provider boundary
+The Flutter employee application uses application-managed tenant-code/email/password authentication with optional MFA. It sends `X-Client-Type: mobile` and stores the rotating access/refresh token pair only in platform secure storage. Administrator roles authenticate through the Entra-enabled web application and are rejected by the backend's password login endpoint.
 
 ## Authorization
 The backend is the authorization boundary. Client-side role visibility and work-window gating are presentation controls only. Every operation must enforce user, tenant, branch, schedule and resource permissions server-side.
