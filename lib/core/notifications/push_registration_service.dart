@@ -39,8 +39,8 @@ class PushRegistrationService{
       await _initializeLocalNotifications();
       final token=await messaging.getToken();
       if(token!=null&&token.isNotEmpty)await _registerToken(dio,token);
-      _tokenSubscription??=messaging.onTokenRefresh.listen((value){unawaited(_registerToken(dio,value));});
-      _messageSubscription??=FirebaseMessaging.onMessage.listen((message){unawaited(_showForeground(message));});
+      _tokenSubscription??=messaging.onTokenRefresh.listen((value){unawaited(_registerToken(dio,value).catchError((_){}));});
+      _messageSubscription??=FirebaseMessaging.onMessage.listen((message){unawaited(_showForeground(message).catchError((_){}));});
     }catch(_){
       // Missing APNs/FCM project setup must not block employee sign-in.
     }
