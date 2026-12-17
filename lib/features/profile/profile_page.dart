@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/network/api_data.dart';
@@ -13,8 +14,25 @@ class ProfilePage extends ConsumerStatefulWidget {
 }
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   late Future<Map<String, dynamic>> _future;
+  bool _biometricEnabled = false, _biometricBusy = false;
   @override
-  void initState() { super.initState(); _future = ref.read(apiRepositoryProvider).get('/identity/me'); }
+  void initState() { super.initState(); _future = ref.read(apiRepositoryProvider).get('/identity/me'); _loadBiometric(); }
+  Future<void> _loadBiometric() async { final value = await ref.read(sessionStoreProvider).biometricEnabled(); if (mounted) setState(() => _biometricEnabled = value); }
+  Future<void> _toggleBiometric(bool enabled) async {
+    setState(() => _biometricBusy = true);
+    try {
+      if (enabled) {
+        final auth = LocalAuthentication();
+        if (!await auth.isDeviceSupported() || !await auth.canCheckBiometrics) throw Exception('This device does not support biometric authentication.');
+        final ok = await auth.authenticate(localizedReason: 'Enable secure biometric unlock for AurqythGuard', options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true));
+        if (!ok) return;
+      }
+      await ref.read(sessionStoreProvider).setBiometricEnabled(enabled);
+      if (mounted) setState(() => _biometricEnabled = enabled);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+    } finally { if (mounted) setState(() => _biometricBusy = false); }
+  }
   Future<void> _logout() async {
     try { await ref.read(apiRepositoryProvider).post('/identity/logout'); } catch (_) {}
     await ref.read(sessionStoreProvider).clear();
