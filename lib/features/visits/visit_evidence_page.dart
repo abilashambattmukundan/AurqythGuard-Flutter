@@ -34,7 +34,7 @@ class _VisitEvidencePageState extends ConsumerState<VisitEvidencePage>{
   GlassCard(child:Column(children:[
    FutureBuilder<List<Map<String,dynamic>>>(future:_visits,builder:(context,s){
     final rows=s.data??[];
-    return DropdownButtonFormField<String>(value:_visitId,decoration:const InputDecoration(labelText:'Visit'),items:rows.map((v)=>DropdownMenuItem(value:fieldValue(v,['id']),child:Text(fieldValue(v,['title'])))).toList(),onChanged:s.hasError||rows.isEmpty?null:(v)=>setState(()=>_visitId=v));
+    return DropdownButtonFormField<String>(initialValue:_visitId,decoration:const InputDecoration(labelText:'Visit'),items:rows.map((v)=>DropdownMenuItem(value:fieldValue(v,['id']),child:Text(fieldValue(v,['title'])))).toList(),onChanged:s.hasError||rows.isEmpty?null:(v)=>setState(()=>_visitId=v));
    }),
    const SizedBox(height:8),TextField(controller:_caption,decoration:const InputDecoration(labelText:'Evidence description')),
    const SizedBox(height:8),OutlinedButton.icon(onPressed:_busy?null:_pick,icon:const Icon(Icons.attach_file),label:Text(_file?.name??'Choose PDF or image')),
