@@ -36,6 +36,18 @@ class DemoApiInterceptor extends Interceptor {
           'user': {'id': 'demo-employee-001', 'displayName': 'Alex Morgan'},
         },
       };
+    } else if (path.endsWith('/identity/me')) {
+      data = {
+        'id': 'demo-employee-001',
+        'displayName': 'Alex Morgan',
+        'name': 'Alex Morgan',
+        'email': 'alex.morgan@example.test',
+        'role': 'Field Employee',
+        'employeeCode': 'AG-1001',
+        'branchName': 'Central Operations',
+        'companyName': 'AurqythGuard Demo Organisation',
+        'source': 'local-demo',
+      };
     } else if (path.endsWith('/work-mode/policy')) {
       data = {
         'enabled': true,
