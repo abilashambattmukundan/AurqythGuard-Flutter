@@ -10,7 +10,6 @@ class AurqythGuardApp extends ConsumerWidget {
     title: 'AurqythGuard',
     debugShowCheckedModeBanner: false,
     theme: buildAppTheme(),
-    builder: (context, child) => MaterialUiCompatibilityBridge(child: child ?? const SizedBox.shrink()),
     routerConfig: ref.watch(routerProvider),
   );
 }
