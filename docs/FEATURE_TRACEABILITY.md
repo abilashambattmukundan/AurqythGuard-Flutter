@@ -20,7 +20,7 @@ The Flutter feature branch targets the backend API additions in `AurqythGuard-ba
 | Expenses/reimbursements | /expenses | GET/POST /expenses; GET /expenses/me; GET /reimbursements/me |
 | Published payslip and PDF | /payslips | GET /payroll/me; GET /payroll/me/{payrollId}/pdf |
 | Documents/download/acknowledgement | /documents | GET /documents/me; GET /documents/{documentId}; POST /documents/me/{documentId}/acknowledge |
-| Notifications/read state | /notifications | GET /mobile/notifications; PATCH /mobile/notifications/{id}; manager POST /notifications |
+| Notifications/read state/push registration | /notifications, app session | GET /mobile/notifications; PATCH /mobile/notifications/{id}; POST/GET/DELETE /devices/push-token; manager POST /notifications |
 | Onboarding | /onboarding | /mobile/onboarding |
 | Privacy preferences | /privacy | GET/PUT /privacy/me |
 | Daily reports/activity | /daily-reports, /activity | /mobile/daily-reports; /mobile/activity |
@@ -28,7 +28,7 @@ The Flutter feature branch targets the backend API additions in `AurqythGuard-ba
 
 ## Product boundaries still requiring separate work
 
-- Native push token registration and FCM/APNs delivery need Firebase project configuration, native platform files and provider credentials.
+- FCM token registration/rotation/revocation is integrated. Actual background FCM/APNs delivery requires the organisation Firebase project, APNs setup and backend provider/webhook credentials.
 - Customer verification currently verifies email possession only; it is not legal identity verification, SMS/WhatsApp OTP or QR identity verification.
 - Route/territory and campaign records do not implement route optimization, geospatial territory engines or a complete campaign execution engine.
 - Visit evidence currently uses the backend's single-node document storage adapter; production requires private object storage, malware scanning, retention and deletion controls.
