@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/notifications/push_registration_service.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -32,6 +33,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       // If the access token is missing but a refresh token remains, this
       // protected request triggers the same single-flight refresh flow.
       await ref.read(apiRepositoryProvider).get('/identity/me');
+      await PushRegistrationService.register(ref.read(dioProvider));
       if (mounted) context.go('/home');
     } catch (_) {
       await ref.read(sessionStoreProvider).clear();
