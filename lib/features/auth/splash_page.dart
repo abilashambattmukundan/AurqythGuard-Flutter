@@ -15,18 +15,22 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   void initState() { super.initState(); _resolve(); }
   Future<void> _resolve() async {
-    final token = await ref.read(sessionStoreProvider).readAccessToken();
-    if (token == null || token.isEmpty) {
+    final store = ref.read(sessionStoreProvider);
+    final token = await store.readAccessToken();
+    final refreshToken = await store.readRefreshToken();
+    if ((token == null || token.isEmpty) && (refreshToken == null || refreshToken.isEmpty)) {
       if (mounted) context.go('/login');
       return;
     }
     try {
-      if (await ref.read(sessionStoreProvider).biometricEnabled()) {
+      if (await store.biometricEnabled()) {
         final auth = LocalAuthentication();
         final supported = await auth.isDeviceSupported() && await auth.canCheckBiometrics;
         final unlocked = supported && await auth.authenticate(localizedReason: 'Unlock your AurqythGuard employee workspace', options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true));
         if (!unlocked) { if (mounted) context.go('/login'); return; }
       }
+      // If the access token is missing but a refresh token remains, this
+      // protected request triggers the same single-flight refresh flow.
       await ref.read(apiRepositoryProvider).get('/identity/me');
       if (mounted) context.go('/home');
     } catch (_) {
