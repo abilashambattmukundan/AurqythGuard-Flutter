@@ -45,10 +45,20 @@ void main() {
       expect((tasks.data['items'] as List), isNotEmpty);
     });
 
-    test('accepts local write actions without contacting a server', () async {
-      final response = await dio.post('/attendance/check-in', data: {'latitude': 11.2});
+    test('records check-in locally and reflects it in attendance status', () async {
+      final response = await dio.post('/attendance/check-in', data: {'latitude': 0.0});
+      final attendance = await dio.get('/attendance/me');
       expect(response.data['success'], isTrue);
-      expect(response.data['source'], 'local-demo');
+      expect(attendance.data['status'], 'Checked in');
+      expect(attendance.data['checkInAt'], isNotNull);
+    });
+
+    test('records check-out locally after check-in', () async {
+      await dio.post('/attendance/check-in');
+      await dio.post('/attendance/check-out');
+      final attendance = await dio.get('/attendance/me');
+      expect(attendance.data['status'], 'Checked out');
+      expect(attendance.data['checkOutAt'], isNotNull);
     });
   });
 }
