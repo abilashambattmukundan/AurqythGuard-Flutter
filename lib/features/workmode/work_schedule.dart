@@ -13,7 +13,7 @@ class WorkSchedule {
     final from = int.parse(startMatch[1]!) * 60 + int.parse(startMatch[2]!);
     final to = int.parse(endMatch[1]!) * 60 + int.parse(endMatch[2]!);
     final current = now.hour * 60 + now.minute;
-    if (from == to) return true;
+    if (from == to) return false;
     return from < to
         ? current >= from && current <= to
         : current >= from || current <= to;
