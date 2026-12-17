@@ -19,7 +19,9 @@ This file is aligned with the employee API additions on the backend branch `feat
 - Notifications: GET /mobile/notifications; PATCH /mobile/notifications/{id} to acknowledge. Manager publishing: POST /notifications (employee.manage), delivery via configured webhook.
 - Privacy: GET/PUT /privacy/me.
 
-- Push token: POST /devices/push-token; GET /devices/push-token/me; DELETE /devices/push-token/me/{deviceId}. Tokens are encrypted with ASP.NET Data Protection and never returned to the mobile client.\n\n## Backend manager contracts
+- Push token: POST /devices/push-token; GET /devices/push-token/me; DELETE /devices/push-token/me/{deviceId}. Tokens are encrypted with ASP.NET Data Protection and never returned to the mobile client.
+
+## Backend manager contracts
 - GET /mobile/admin/{category}, POST /mobile/admin and PATCH /mobile/admin/{category}/{id}, permission request.manage.
 - Manager assignments are tenant-scoped and verify the target employee belongs to the same tenant.
 - POST /notifications requires employee.manage and queues a notification outbox event.
