@@ -3,8 +3,6 @@ import 'package:dio/dio.dart';
 /// Deterministic local API substitute for development, demos and UI testing.
 /// No network request is made while demo mode is enabled.
 class DemoApiInterceptor extends Interceptor {
-  String? _checkInAt;
-  String? _checkOutAt;
   final List<Map<String,dynamic>> _attendanceEvents=[];
 
   @override
@@ -64,7 +62,6 @@ class DemoApiInterceptor extends Interceptor {
       final eventType=path.endsWith('/qr-redeem')?'CheckIn':(body['eventType']?.toString()??'CheckIn');
       final occurredAt=body['occurredAt']?.toString()??DateTime.now().toUtc().toIso8601String();
       _attendanceEvents.add({'id':'demo-att-${_attendanceEvents.length+1}','eventType':eventType,'occurredAt':occurredAt,'status':'Accepted','source':body['source']??'Qr'});
-      if(eventType=='CheckIn')_checkInAt=occurredAt;if(eventType=='CheckOut')_checkOutAt=occurredAt;
       data={'success':true,'status':'Accepted','eventType':eventType,'source':'local-demo'};
     } else if (path.endsWith('/schedules/me')) {
       data={'schedules':[{'dayOfWeek':'Monday','startTime':'09:00','endTime':'18:00','timeZoneId':'Asia/Kolkata'}],'exceptions':[]};
