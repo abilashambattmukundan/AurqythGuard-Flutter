@@ -1,0 +1,141 @@
+name: Flutter validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: flutter-validation-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  analyze-test-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and iOS platform scaffolding
+        run: flutter create . --platforms=android,ios --project-name aurqythguard
+      - name: Restore app permission declarations
+        run: |
+          cp tool/platform-templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp tool/platform-templates/Info.plist ios/Runner/Info.plist
+          cp tool/platform-templates/MainActivity.kt android/app/src/main/kotlin/com/example/aurqythguard/MainActivity.kt
+      - name: Configure Android SDK and core library desugaring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          app = Path('android/app')
+          candidates = [app / 'build.gradle.kts', app / 'build.gradle']
+          p = next((candidate for candidate in candidates if candidate.exists()), None)
+          if p is None:
+              raise SystemExit('Android app Gradle build file was not generated.')
+          s = p.read_text()
+          is_kotlin = p.suffix == '.kts'
+          if is_kotlin:
+              s = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', s, count=1)
+              if 'isCoreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+              dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+              if dependency not in s:
+                  if 'dependencies {' in s:
+                      s = s.replace('dependencies {', 'dependencies {\n    ' + dependency, 1)
+                  else:
+                      s += '\ndependencies {\n    ' + dependency + '\n}\n'
+          else:
+              s = re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36', s, count=1)
+              if 'coreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+              dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+              if dependency not in s:
+                  if 'dependencies {' in s:
+                      s = s.replace('dependencies {', 'dependencies {\n    ' + dependency, 1)
+                  else:
+                      s += '\ndependencies {\n    ' + dependency + '\n}\n'
+          if 'compileSdk = 36' not in s and 'compileSdkVersion 36' not in s:
+              raise SystemExit('Failed to set Android compile SDK to API 36.')
+          p.write_text(s)
+          print(f'Configured Android API 36 and core library desugaring in {p}')
+          PY
+      - name: Install Android API 36 platform
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Align Android plugin compile SDK versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          cache = Path.home() / '.pub-cache' / 'hosted' / 'pub.dev'
+          changed = []
+          for build_file in cache.glob('*/android/build.gradle*'):
+              source = build_file.read_text()
+              updated = re.sub(r'(compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)', lambda m: m.group(1) + '36', source)
+              if updated != source:
+                  build_file.write_text(updated)
+                  changed.append(str(build_file))
+          print('Aligned Android plugin compile SDK files:', changed)
+          picker_files = list(cache.glob('file_picker-*/android/build.gradle*'))
+          if not picker_files:
+              raise SystemExit('Resolved file_picker Android Gradle file was not found.')
+          for picker_file in picker_files:
+              source = picker_file.read_text()
+              if not re.search(r'compileSdk(?:Version)?\s*(?:=\s*)?36\b', source):
+                  raise SystemExit(f'file_picker compile SDK was not aligned to API 36: {picker_file}')
+          # No-op is valid for other plugins when they already target API 36.
+          PY
+      - name: Static analysis
+        run: flutter analyze --fatal-warnings
+      - name: Unit and widget tests
+        run: flutter test --reporter expanded
+      - name: Android debug build
+        run: flutter build apk --debug --dart-define=DEMO_MODE=true
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurqythguard-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Persist generated Android and iOS projects
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/development/flutter-app') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android ios pubspec.lock .metadata
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(flutter): add generated Android and iOS platform projects"
+            TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
+  ios-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate iOS platform scaffolding
+        run: flutter create . --platforms=ios --project-name aurqythguard
+      - name: Restore iOS permission declarations
+        run: cp tool/platform-templates/Info.plist ios/Runner/Info.plist
+      - name: Resolve packages
+        run: flutter pub get
+      - name: iOS simulator build
+        run: flutter build ios --simulator --no-codesign --dart-define=DEMO_MODE=true
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurqythguard-ios-simulator
+          path: build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+          retention-days: 14
