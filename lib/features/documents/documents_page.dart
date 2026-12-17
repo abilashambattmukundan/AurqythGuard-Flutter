@@ -32,6 +32,28 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Document download failed: $e')));}
     finally{if(mounted)setState(()=>_downloading.remove(id));}
   }
+  Future<void> _acknowledge(Map<String,dynamic> document) async {
+    final id=fieldValue(document,['id'],fallback:'');
+    if(id.isEmpty||id=='—')return;
+    final accepted=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+      title:const Text('Acknowledge document'),
+      content:Text('I confirm that I have read and acknowledge “${fieldValue(document,['name'])}” and the current file version.'),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(context,false),child:const Text('Cancel')),
+        ElevatedButton(onPressed:()=>Navigator.pop(context,true),child:const Text('Acknowledge')),
+      ],
+    ));
+    if(accepted!=true)return;
+    setState(()=>_downloading.add('ack-$id'));
+    try{
+      await ref.read(apiRepositoryProvider).post('/documents/me/$id/acknowledge',data:{
+        'acknowledge':true,'consentText':'I have read and acknowledge the current version of this document.'
+      });
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Document acknowledgement recorded.')));
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Acknowledgement failed: $e')));
+    }finally{if(mounted)setState(()=>_downloading.remove('ack-$id'));}
+  }
   @override
   Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:_future,builder:(context,s)=>ListView(padding:const EdgeInsets.all(16),children:[
     const SectionTitle('My documents',subtitle:'Company documents assigned to your employee account.'),
