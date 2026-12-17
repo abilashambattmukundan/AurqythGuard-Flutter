@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
@@ -15,10 +16,11 @@ class _WorkModeGateState extends ConsumerState<WorkModeGate> with WidgetsBinding
   Map<String, dynamic>? _policy;
   bool _loading = true;
   String? _error;
+  Timer? _clock;
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); }
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); _clock = Timer.periodic(const Duration(seconds: 30), (_) { if (mounted && _policy != null) setState(() {}); }); }
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); super.dispose(); }
+  void dispose() { _clock?.cancel(); WidgetsBinding.instance.removeObserver(this); super.dispose(); }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) { if (state == AppLifecycleState.resumed) _load(); }
   Future<void> _load() async {
