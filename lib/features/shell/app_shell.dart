@@ -33,7 +33,7 @@ class AppShell extends ConsumerWidget {
           const Text(' GUARD', style: TextStyle(color: AppColors.cyan, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
         ]),
         actions: [
-          IconButton(tooltip: 'Notifications', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_none_rounded)),
+          if (allowed.contains('notifications')) IconButton(tooltip: 'Notifications', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_none_rounded)),
           const SizedBox(width: 6),
         ],
       ),
