@@ -37,7 +37,7 @@ class _CrmLeadsPageState extends ConsumerState<CrmLeadsPage>{
   if((s.data??[]).isNotEmpty)...[
    const SizedBox(height:12),const SectionTitle('Schedule follow-up'),const SizedBox(height:8),
    GlassCard(child:Column(children:[
-    DropdownButtonFormField<String>(value:_leadId,decoration:const InputDecoration(labelText:'Assigned lead'),items:s.data!.map((l)=>DropdownMenuItem(value:fieldValue(l,['id']),child:Text(fieldValue(l,['companyName'])))).toList(),onChanged:(v)=>setState(()=>_leadId=v)),
+    DropdownButtonFormField<String>(initialValue:_leadId,decoration:const InputDecoration(labelText:'Assigned lead'),items:s.data!.map((l)=>DropdownMenuItem(value:fieldValue(l,['id']),child:Text(fieldValue(l,['companyName'])))).toList(),onChanged:(v)=>setState(()=>_leadId=v)),
     const SizedBox(height:8),TextField(controller:_notes,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Follow-up notes')),
     const SizedBox(height:8),OutlinedButton.icon(onPressed:_pickDate,icon:const Icon(Icons.calendar_today),label:Text('Scheduled: ${_scheduled.toLocal().toString().substring(0,16)}')),
     const SizedBox(height:8),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:_busy?null:_followUp,child:_busy?const CircularProgressIndicator():const Text('Schedule follow-up'))),
