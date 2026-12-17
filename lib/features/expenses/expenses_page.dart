@@ -7,7 +7,7 @@ import 'expense_evidence_page.dart';
 class ExpensesPage extends StatelessWidget{
  const ExpensesPage({super.key});
  @override Widget build(BuildContext context)=>DefaultTabController(length:3,child:Column(children:[
-  const Padding(padding:EdgeInsets.fromLTRB(16,14,16,8),child:SectionTitle('Expenses & reimbursements',subtitle:'Submit claims and review approved reimbursements.')),
+  const Padding(padding:const EdgeInsets.fromLTRB(16,14,16,8),child:const SectionTitle('Expenses & reimbursements',subtitle:'Submit claims and review approved reimbursements.')),
   const TabBar(labelColor:AppColors.cyan,unselectedLabelColor:AppColors.muted,indicatorColor:AppColors.cyan,tabs:[Tab(text:'Claims'),Tab(text:'Reimbursements'),Tab(text:'Evidence')]),
   const Expanded(child:TabBarView(children:[
    ExpenseClaimsPage(),
