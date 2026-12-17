@@ -6,8 +6,8 @@ on:
     branches: [main, development/flutter-app]
   workflow_dispatch:
 concurrency:
-  group: flutter-validation-${{ github.ref }}
-  cancel-in-progress: true
+  group: flutter-validation-${{ github.run_id }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
