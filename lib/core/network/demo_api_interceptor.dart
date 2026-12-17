@@ -75,7 +75,7 @@ class DemoApiInterceptor extends Interceptor {
           {'id': 'tasks'}, {'id': 'expenses'}, {'id': 'privacy'},
           {'id': 'leave'}, {'id': 'daily-reports'}, {'id': 'notifications'},
           {'id': 'my-requests'}, {'id': 'my-payslips'}, {'id': 'my-documents'},
-          {'id': 'tickets'},
+          {'id': 'tickets'}, {'id': 'routes'}, {'id': 'activity'},\n          {'id': 'employee-onboarding'}, {'id': 'schedules'},
         ],
       };
     } else if (method == 'GET') {
