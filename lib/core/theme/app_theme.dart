@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   AppColors._();
@@ -27,7 +28,11 @@ ThemeData buildAppTheme() {
     brightness: Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.bg,
-    fontFamily: 'DM Sans',
+    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme).copyWith(
+      displayLarge: GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -1.1, color: AppColors.text),
+      headlineLarge: GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.8, color: AppColors.text),
+      titleLarge: GoogleFonts.spaceGrotesk(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.text),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.bg,
       foregroundColor: AppColors.text,
