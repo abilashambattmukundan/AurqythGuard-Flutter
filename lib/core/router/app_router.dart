@@ -18,6 +18,7 @@ import '../../features/reports/daily_reports_page.dart';
 import '../../features/routes/routes_page.dart';
 import '../../features/activity/activity_page.dart';
 import '../../features/onboarding/onboarding_page.dart';
+import '../../features/privacy/privacy_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
   initialLocation: '/splash',
@@ -43,6 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/routes', builder: (context, state) => const RoutesPage()),
         GoRoute(path: '/activity', builder: (context, state) => const ActivityPage()),
         GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingPage()),
+        GoRoute(path: '/privacy', builder: (context, state) => const PrivacyPage()),
       ],
     ),
   ],
