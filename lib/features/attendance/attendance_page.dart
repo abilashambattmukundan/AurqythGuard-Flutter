@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/dio.dart';
@@ -29,10 +30,13 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   bool _loading = true, _busy = false;
   String? _error, _qrValue;
   int _pending = 0;
+  Timer? _clock;
   @override
-  void initState() { super.initState(); _refresh(); Connectivity().onConnectivityChanged.listen((results) {
+  void initState() { super.initState(); _refresh(); _clock = Timer.periodic(const Duration(minutes: 1), (_) { if (mounted) setState(() {}); }); Connectivity().onConnectivityChanged.listen((results) {
     if (results.any((r) => r != ConnectivityResult.none)) _syncOutbox();
   }); }
+  @override
+  void dispose() { _clock?.cancel(); super.dispose(); }
   Future<void> _refresh() async {
     setState(() { _loading = true; _error = null; });
     try {
