@@ -24,6 +24,8 @@ class PushRegistrationService{
   static Future<void> register(Dio dio) async{
     if(!configured||(!Platform.isAndroid&&!Platform.isIOS))return;
     try{
+      final preferences=await dio.get('/privacy/me');
+      if(preferences.data is Map && (preferences.data as Map)['pushNotifications']==false){await unregister(dio);return;}
       if(Firebase.apps.isEmpty){
         await Firebase.initializeApp(options:FirebaseOptions(
           apiKey:AppConfig.firebaseApiKey,
