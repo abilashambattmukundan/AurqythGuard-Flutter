@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -32,12 +31,13 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   String? _error, _qrValue;
   int _pending = 0;
   Timer? _clock;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   @override
-  void initState() { super.initState(); _refresh(); _clock = Timer.periodic(const Duration(minutes: 1), (_) { if (mounted) setState(() {}); }); Connectivity().onConnectivityChanged.listen((results) {
+  void initState() { super.initState(); _refresh(); _clock = Timer.periodic(const Duration(minutes: 1), (_) { if (mounted) setState(() {}); }); _connectivitySubscription = Connectivity().onConnectivityChanged.listen((results) {
     if (results.any((r) => r != ConnectivityResult.none)) _syncOutbox();
   }); }
   @override
-  void dispose() { _clock?.cancel(); super.dispose(); }
+  void dispose() { _clock?.cancel(); unawaited(_connectivitySubscription?.cancel()); super.dispose(); }
   Future<void> _refresh() async {
     setState(() { _loading = true; _error = null; });
     try {
