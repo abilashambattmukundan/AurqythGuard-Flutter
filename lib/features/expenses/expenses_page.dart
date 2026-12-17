@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import '../common/api_list_page.dart';
 import '../../core/theme/app_theme.dart';
 import 'expense_claims_page.dart';
-import 'expense_claims_page.dart';
 class ExpensesPage extends StatelessWidget{
  const ExpensesPage({super.key});
  @override Widget build(BuildContext context)=>DefaultTabController(length:3,child:Column(children:[
