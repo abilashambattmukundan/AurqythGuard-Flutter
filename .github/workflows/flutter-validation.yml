@@ -22,6 +22,7 @@ jobs:
         run: |
           cp tool/platform-templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp tool/platform-templates/Info.plist ios/Runner/Info.plist
+          cp tool/platform-templates/MainActivity.kt android/app/src/main/kotlin/com/example/aurqythguard/MainActivity.kt
       - name: Resolve packages
         run: flutter pub get
       - name: Static analysis
