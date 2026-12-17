@@ -17,6 +17,7 @@ class DemoApiInterceptor extends Interceptor {
         'requiresMfa': false,
         'session': {
           'accessToken': 'demo-access-token',
+          'refreshToken': 'demo-refresh-token',
           'tokenType': 'Bearer',
           'expiresIn': 3600,
           'user': {
