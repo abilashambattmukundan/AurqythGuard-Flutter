@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
@@ -36,7 +36,7 @@ class _SupportPageState extends ConsumerState<SupportPage> {
     GlassCard(child: Column(children: [
       TextField(controller: _subject, decoration: const InputDecoration(labelText: 'Subject')),
       const SizedBox(height: 10),
-      DropdownButtonFormField<String>(value: _category, decoration: const InputDecoration(labelText: 'Category'),
+      DropdownButtonFormField<String>(initialValue: _category, decoration: const InputDecoration(labelText: 'Category'),
         items: const ['HR','Payroll','Attendance','IT','Workplace','Other'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => _category = v ?? 'HR')),
       const SizedBox(height: 10),
