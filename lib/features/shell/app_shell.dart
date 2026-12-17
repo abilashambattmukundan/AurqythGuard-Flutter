@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../workmode/work_mode_gate.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.child, required this.location});
@@ -11,7 +12,7 @@ class AppShell extends ConsumerWidget {
     ('/home', 'Home', Icons.grid_view_rounded),
     ('/visits', 'Visits', Icons.location_on_outlined),
     ('/tasks', 'Tasks', Icons.checklist_rounded),
-    ('/requests', 'Requests', Icons.calendar_month_outlined),
+    ('/more', 'More', Icons.apps_rounded),
     ('/profile', 'Profile', Icons.person_outline_rounded),
   ];
   @override
@@ -33,7 +34,7 @@ class AppShell extends ConsumerWidget {
           const SizedBox(width: 6),
         ],
       ),
-      body: child,
+      body: WorkModeGate(child: child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (i) => context.go(_destinations[i].$1),
