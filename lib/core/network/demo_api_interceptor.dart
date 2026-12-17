@@ -75,9 +75,9 @@ class DemoApiInterceptor extends Interceptor {
     } else if (path.endsWith('/hr/office-location/employee')) {
       data = {'officeName': 'Central Operations', 'name': 'Central Operations'};
     } else if (path.contains('/payroll/me/') && path.endsWith('/pdf') && method == 'GET') {
-      data=List<int>.from('%PDF-1.4\\n% Demo payslip\\n%%EOF'.codeUnits);
-    } else if (path.startsWith('/documents/') && method == 'GET') {
-      data=List<int>.from('%PDF-1.4\\n% Demo employee document\\n%%EOF'.codeUnits);
+      data=List<int>.from('%PDF-1.4\n% Demo payslip\n%%EOF'.codeUnits);
+    } else if (path.startsWith('/documents/') && !path.endsWith('/documents/me') && method == 'GET') {
+      data=List<int>.from('%PDF-1.4\n% Demo employee document\n%%EOF'.codeUnits);
     } else if (method == 'GET') {
       data = {'items': _itemsFor(path), 'source': 'local-demo'};
     } else {
