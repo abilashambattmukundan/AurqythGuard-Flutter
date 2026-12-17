@@ -3,7 +3,8 @@ import 'api_data.dart';
 
 const fieldEmployeeFallbackModules = <String>{
   'overview', 'attendance', 'customers-visits', 'tasks', 'expenses',
-  'privacy', 'leave', 'daily-reports', 'notifications', 'my-requests',\n  'routes', 'activity', 'schedules', 'employee-onboarding',
+  'privacy', 'leave', 'daily-reports', 'notifications', 'my-requests',
+  'routes', 'activity', 'schedules', 'employee-onboarding',
   'my-payslips', 'my-documents', 'tickets',
 };
 
