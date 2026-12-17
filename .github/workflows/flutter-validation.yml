@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, development/flutter-app]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: flutter-validation-${{ github.ref }}
