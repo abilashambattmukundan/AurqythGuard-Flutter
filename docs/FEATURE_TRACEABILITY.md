@@ -17,7 +17,7 @@ The Flutter feature branch targets the backend API additions in `AurqythGuard-ba
 | Route and territory records | /routes | /mobile/route-plans; /mobile/territory-assignments |
 | Employee support tickets | /support | GET/POST /mobile/support-tickets |
 | Employee requests | /requests | GET/POST /requests/me |
-| Expenses/reimbursements | /expenses | GET/POST /expenses; GET /expenses/me; GET /reimbursements/me |
+| Expenses/reimbursements | /expenses | GET/POST /expenses; GET /expenses/me; GET /reimbursements/me; POST/GET /expenses/me/{expenseId}/evidence |
 | Published payslip and PDF | /payslips | GET /payroll/me; GET /payroll/me/{payrollId}/pdf |
 | Documents/download/acknowledgement | /documents | GET /documents/me; GET /documents/{documentId}; POST /documents/me/{documentId}/acknowledge |
 | Notifications/read state/push registration | /notifications, app session | GET /mobile/notifications; PATCH /mobile/notifications/{id}; POST/GET/DELETE /devices/push-token; manager POST /notifications |
