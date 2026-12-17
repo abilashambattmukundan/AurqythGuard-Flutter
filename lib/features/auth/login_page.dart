@@ -62,7 +62,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               Container(width: 46, height: 46, decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [AppColors.cyanBright, AppColors.cyan]),
                 borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.shield_moon_outlined, color: AppColors.bg, size: 26)),
+                child: const Icon(Icons.shield_outlined, color: AppColors.bg, size: 26)),
               const SizedBox(width: 12),
               const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('AURQYTH GUARD', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.6)),
