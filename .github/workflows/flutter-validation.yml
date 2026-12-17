@@ -78,16 +78,12 @@ jobs:
           changed = []
           for build_file in cache.glob('*/android/build.gradle*'):
               source = build_file.read_text()
-              updated = re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36', source)
-              updated = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', updated)
-              updated = re.sub(r'compileSdkVersion\s+34\b', 'compileSdkVersion 36', updated)
-              updated = re.sub(r'compileSdk\s*=\s*34\b', 'compileSdk = 36', updated)
+              updated = re.sub(r'(compileSdkVersion\s+|compileSdk\s*=\s*)(?:flutter\.compileSdkVersion|\d+)', lambda m: m.group(1) + '36', source)
               if updated != source:
                   build_file.write_text(updated)
                   changed.append(str(build_file))
-          print('Updated Android plugin compile SDK files:', changed)
-          if not changed:
-              raise SystemExit('No Android plugin Gradle files required compile SDK alignment.')
+          print('Aligned Android plugin compile SDK files:', changed)
+          # No-op is valid when all resolved plugins already target API 36.
           PY
       - name: Static analysis
         run: flutter analyze --fatal-warnings
