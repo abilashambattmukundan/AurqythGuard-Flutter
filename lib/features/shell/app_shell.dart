@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/config/app_config.dart';
 import '../../core/network/employee_navigation.dart';
 import '../workmode/work_mode_gate.dart';
 
@@ -42,6 +43,16 @@ class AppShell extends ConsumerWidget {
           const Text('AURQYTH', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1)),
           const Text(' GUARD', style: TextStyle(color: AppColors.cyan, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
         ]),
+        bottom: AppConfig.demoMode ? PreferredSize(
+          preferredSize: const Size.fromHeight(28),
+          child: Container(
+            width: double.infinity,
+            color: AppColors.amber.withValues(alpha: .12),
+            alignment: Alignment.center,
+            child: const Text('DEMO MODE · LOCAL SAMPLE DATA · NO SERVER CONNECTION',
+              style: TextStyle(color: AppColors.amber, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .8)),
+          ),
+        ) : null,
         actions: [
           if (allowed.contains('notifications')) IconButton(tooltip: 'Notifications', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_none_rounded)),
           const SizedBox(width: 6),
