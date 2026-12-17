@@ -32,7 +32,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       const SectionTitle('My documents', subtitle: 'Review company documents and sign where requested.'),
       const SizedBox(height: 14),
       GlassCard(child: Column(children: [
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Full legal name for signature')),
+        TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Full legal name for signature')),
         CheckboxListTile(value: _consent, onChanged: (v) => setState(() => _consent = v ?? false), contentPadding: EdgeInsets.zero,
           title: const Text('I reviewed the document and consent to the electronic signature.', style: TextStyle(fontSize: 12))),
       ])),
