@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/login_page.dart';
+import '../../features/auth/splash_page.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/attendance/attendance_page.dart';
 import '../../features/visits/visits_page.dart';
@@ -11,10 +12,17 @@ import '../../features/documents/documents_page.dart';
 import '../../features/support/support_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/notifications/notifications_page.dart';
+import '../../features/more/more_page.dart';
+import '../../features/expenses/expenses_page.dart';
+import '../../features/reports/daily_reports_page.dart';
+import '../../features/routes/routes_page.dart';
+import '../../features/activity/activity_page.dart';
+import '../../features/onboarding/onboarding_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
-  initialLocation: '/login',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
     GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
     ShellRoute(
       builder: (context, state, child) => AppShell(child: child, location: state.uri.path),
@@ -29,6 +37,12 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/support', builder: (context, state) => const SupportPage()),
         GoRoute(path: '/notifications', builder: (context, state) => const NotificationsPage()),
         GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
+        GoRoute(path: '/more', builder: (context, state) => const MorePage()),
+        GoRoute(path: '/expenses', builder: (context, state) => const ExpensesPage()),
+        GoRoute(path: '/daily-reports', builder: (context, state) => const DailyReportsPage()),
+        GoRoute(path: '/routes', builder: (context, state) => const RoutesPage()),
+        GoRoute(path: '/activity', builder: (context, state) => const ActivityPage()),
+        GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingPage()),
       ],
     ),
   ],
