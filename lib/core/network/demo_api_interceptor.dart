@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 class DemoApiInterceptor extends Interceptor {
   String? _checkInAt;
   String? _checkOutAt;
+  final List<Map<String,dynamic>> _attendanceEvents=[];
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -30,6 +31,8 @@ class DemoApiInterceptor extends Interceptor {
           {'id': 'employee-onboarding'}, {'id': 'schedules'},
         ],
       };
+    } else if (path.endsWith('/identity/refresh') && method == 'POST') {
+      data = {'accessToken':'demo-access-token-${DateTime.now().millisecondsSinceEpoch}','refreshToken':'demo-refresh-token-${DateTime.now().millisecondsSinceEpoch}'};
     } else if (path.endsWith('/identity/me')) {
       data = {
         'id': 'demo-employee-001',
@@ -39,6 +42,7 @@ class DemoApiInterceptor extends Interceptor {
         'role': 'Field Employee',
         'employeeCode': 'AG-1001',
         'branchName': 'Central Operations',
+        'branchId': 'demo-branch-001',
         'companyName': 'AurqythGuard Demo Organisation',
         'source': 'local-demo',
       };
@@ -54,22 +58,26 @@ class DemoApiInterceptor extends Interceptor {
         'source': 'local-demo-policy',
       };
     } else if (path.endsWith('/attendance/me')) {
-      data = {
-        'status': _checkOutAt != null
-            ? 'Checked out'
-            : (_checkInAt != null ? 'Checked in' : 'Not checked in'),
-        'checkInAt': _checkInAt,
-        'checkOutAt': _checkOutAt,
-        'source': 'local-demo',
-      };
-    } else if (path.endsWith('/attendance/check-in') && method == 'POST') {
-      _checkInAt = DateTime.now().toIso8601String();
-      data = {'success': true, 'status': 'checked-in', 'source': 'local-demo'};
-    } else if (path.endsWith('/attendance/check-out') && method == 'POST') {
-      _checkOutAt = DateTime.now().toIso8601String();
-      data = {'success': true, 'status': 'checked-out', 'source': 'local-demo'};
+      data = List<Map<String,dynamic>>.from(_attendanceEvents);
+    } else if ((path.endsWith('/attendance/events') || path.endsWith('/attendance/qr-redeem')) && method == 'POST') {
+      final body=Map<String,dynamic>.from(options.data as Map? ?? {});
+      final eventType=path.endsWith('/qr-redeem')?'CheckIn':(body['eventType']?.toString()??'CheckIn');
+      final occurredAt=body['occurredAt']?.toString()??DateTime.now().toUtc().toIso8601String();
+      _attendanceEvents.add({'id':'demo-att-${_attendanceEvents.length+1}','eventType':eventType,'occurredAt':occurredAt,'status':'Accepted','source':body['source']??'Qr'});
+      if(eventType=='CheckIn')_checkInAt=occurredAt;if(eventType=='CheckOut')_checkOutAt=occurredAt;
+      data={'success':true,'status':'Accepted','eventType':eventType,'source':'local-demo'};
+    } else if (path.endsWith('/schedules/me')) {
+      data={'schedules':[{'dayOfWeek':'Monday','startTime':'09:00','endTime':'18:00','timeZoneId':'Asia/Kolkata'}],'exceptions':[]};
+    } else if (path.endsWith('/privacy/me')) {
+      data={'locationForAttendance':true,'locationForVisits':true,'pushNotifications':true,'productUpdates':false};
+    } else if (path.endsWith('/payroll/me/') || path.endsWith('/payroll/me')) {
+      data={'items':[{'id':'demo-pay-001','year':2026,'month':11,'grossAmount':50000,'deductionAmount':8000,'netAmount':42000,'currency':'INR','reference':'DEMO-PAY-001'}]};
     } else if (path.endsWith('/hr/office-location/employee')) {
       data = {'officeName': 'Central Operations', 'name': 'Central Operations'};
+    } else if (path.contains('/payroll/me/') && path.endsWith('/pdf') && method == 'GET') {
+      data=List<int>.from('%PDF-1.4\\n% Demo payslip\\n%%EOF'.codeUnits);
+    } else if (path.startsWith('/documents/') && method == 'GET') {
+      data=List<int>.from('%PDF-1.4\\n% Demo employee document\\n%%EOF'.codeUnits);
     } else if (method == 'GET') {
       data = {'items': _itemsFor(path), 'source': 'local-demo'};
     } else {
@@ -91,6 +99,15 @@ class DemoApiInterceptor extends Interceptor {
   }
 
   List<Map<String, dynamic>> _itemsFor(String path) {
+    if (path.contains('visit-evidence')) return [{'id':'DEMO-EVIDENCE-01','title':'Site photograph','description':'Demo visit evidence','status':'Submitted'}];
+    if (path.contains('customer-verifications')) return [{'id':'DEMO-VERIFY-01','title':'Customer email verification','status':'Acknowledged'}];
+    if (path.contains('crm/leads')) return [{'id':'DEMO-LEAD-01','companyName':'Northwind Traders','contactName':'Alex Smith','email':'alex@example.test','status':'New'}];
+    if (path.contains('request')) return [{'id':'DEMO-REQ-01','category':'General','description':'Sample employee request','status':'Submitted'}];
+    if (path.contains('territory')) return [{'id':'DEMO-TERR-01','title':'Central territory','description':'Demo territory assignment','status':'Assigned'}];
+    if (path.contains('campaign')) return [{'id':'DEMO-CAMP-01','title':'Customer outreach','description':'Demo campaign','status':'Assigned'}];
+    if (path.contains('onboarding')) return [{'id':'DEMO-ONB-01','title':'Review employee handbook','description':'Complete joining checklist','status':'Submitted'}];
+    if (path.contains('activity')) return [{'id':'DEMO-ACT-01','title':'Visit started','description':'Location captured during demo','status':'Recorded'}];
+    if (path.contains('reimbursement-notes')) return [{'id':'DEMO-REC-01','title':'Taxi receipt','description':'Demo receipt attachment','status':'Submitted'}];
     if (path.contains('visit')) {
       return [
         {'id': 'VIS-001', 'title': 'Northwind Traders', 'customerName': 'Northwind Traders', 'status': 'Scheduled', 'location': 'Kozhikode', 'scheduledAt': 'Today, 10:30 AM'},
@@ -115,7 +132,7 @@ class DemoApiInterceptor extends Interceptor {
     if (path.contains('expense')) {
       return [{'id': 'EXP-001', 'title': 'Local travel', 'amount': 240, 'currency': 'INR', 'status': 'Pending'}];
     }
-    if (path.contains('payslip')) {
+    if (path.contains('payslip') || path.contains('payroll')) {
       return [{'id': 'PAY-001', 'period': 'November 2026', 'netPay': 42000, 'currency': 'INR', 'status': 'Available'}];
     }
     if (path.contains('document')) {
