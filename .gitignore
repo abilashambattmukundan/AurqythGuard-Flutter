@@ -1,0 +1,15 @@
+.dart_tool/
+.packages
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.vscode/
+*.iml
+.env
+*.jks
+*.keystore
+android/key.properties
+ios/Flutter/Generated.xcconfig
