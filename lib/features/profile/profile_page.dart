@@ -58,6 +58,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         _line('Employee ID', fieldValue(s.data!, ['employeeCode','employeeId'])),
       ])),
       const SizedBox(height: 12),
+      GlassCard(child: SwitchListTile(
+        value: _biometricEnabled,
+        onChanged: _biometricBusy ? null : _toggleBiometric,
+        title: const Text('Biometric unlock'),
+        subtitle: const Text('Protect this saved session with your device biometrics.', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+        secondary: const Icon(Icons.fingerprint, color: AppColors.cyan),
+      )),
+      const SizedBox(height: 12),
       GlassCard(child: Column(children: [
         ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppColors.cyan), title: const Text('Payslips'), onTap: () => context.push('/payslips')),
         ListTile(leading: const Icon(Icons.description_outlined, color: AppColors.cyan), title: const Text('Documents'), onTap: () => context.push('/documents')),
