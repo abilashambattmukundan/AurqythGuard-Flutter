@@ -15,11 +15,13 @@ void main() {
   group('DemoApiInterceptor', () {
     test('provides a local employee session without a network request', () async {
       final response = await dio.post('/identity/login', data: {
+        'tenantCode': 'DEMO',
         'email': 'employee@example.test',
         'password': 'demo-password',
       });
       final session = response.data['session'] as Map;
       expect(session['accessToken'], 'demo-access-token');
+      expect(session['refreshToken'], 'demo-refresh-token');
       expect((session['user'] as Map)['id'], 'demo-employee-001');
       expect(response.headers.value('x-aurqythguard-mode'), 'demo');
     });
