@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/app_config.dart';
 import '../../core/network/api_data.dart';
 import '../../core/storage/attendance_outbox.dart';
 import '../../core/theme/app_theme.dart';
@@ -82,11 +83,12 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     if (_policy?['requireQrForAttendance'] == true && (_qrValue == null || _qrValue!.isEmpty)) { _show('Scan the required attendance QR challenge first.'); return; }
     setState(() => _busy = true);
     try {
-      final position = await _position();
+      final position = AppConfig.demoMode ? null : await _position();
       final payload = {
-        'latitude': position.latitude,
-        'longitude': position.longitude,
-        'accuracyMeters': position.accuracy,
+        'latitude': position?.latitude ?? 0.0,
+        'longitude': position?.longitude ?? 0.0,
+        'accuracyMeters': position?.accuracy ?? 0.0,
+        'locationSource': AppConfig.demoMode ? 'simulated-demo' : 'device-gps',
         'capturedAt': DateTime.now().toUtc().toIso8601String(),
         if (_qrValue != null) 'qrToken': _qrValue,
       };
