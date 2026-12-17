@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:uuid/uuid.dart';
 
 class AttendanceOutbox {
   AttendanceOutbox(this.storage);
   final FlutterSecureStorage storage;
   static const _key = 'encrypted_attendance_outbox_v1';
-  final _uuid = const Uuid();
 
   Future<List<Map<String, dynamic>>> pending() async {
     final raw = await storage.read(key: _key);
