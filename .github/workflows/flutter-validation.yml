@@ -32,6 +32,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           app = Path('android/app')
           candidates = [app / 'build.gradle.kts', app / 'build.gradle']
           p = next((candidate for candidate in candidates if candidate.exists()), None)
@@ -40,6 +41,7 @@ jobs:
           s = p.read_text()
           is_kotlin = p.suffix == '.kts'
           if is_kotlin:
+              s = re.sub(r'compileSdk\\s*=\\s*flutter\\.compileSdkVersion', 'compileSdk = 36', s, count=1)
               if 'isCoreLibraryDesugaringEnabled' not in s:
                   s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
               dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
@@ -49,6 +51,7 @@ jobs:
                   else:
                       s += '\ndependencies {\n    ' + dependency + '\n}\n'
           else:
+              s = re.sub(r'compileSdkVersion\\s+flutter\\.compileSdkVersion', 'compileSdkVersion 36', s, count=1)
               if 'coreLibraryDesugaringEnabled' not in s:
                   s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
               dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
@@ -58,7 +61,25 @@ jobs:
                   else:
                       s += '\ndependencies {\n    ' + dependency + '\n}\n'
           p.write_text(s)
-          print(f'Configured core library desugaring in {p}')
+          print(f'Configured compileSdk 36 and core library desugaring in {p}')
+          PY
+      - name: Install Android API 36 platform
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Static analysis
+        run: flutter analyze --fatal-warnings
+      - name: Unit and widget tests
+        run: flutter test --reporter expanded
+      - name: Android debug build
+        run: flutter build apk --debug --dart-define=DEMO_MODE=true
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurqythguard-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
           PY
       - name: Resolve packages
         run: flutter pub get
@@ -94,4 +115,11 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
       - name: iOS simulator build
-        run: flutter build ios --simulator --no-codesign
+        run: flutter build ios --simulator --no-codesign --dart-define=DEMO_MODE=true
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurqythguard-ios-simulator
+          path: build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+          retention-days: 14
