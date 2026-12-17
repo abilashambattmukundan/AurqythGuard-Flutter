@@ -91,8 +91,7 @@ class PushRegistrationService{
 
   static Future<void> unregister(Dio dio) async{
     final deviceId=await _storage.read(key:_deviceKey);
-    if(deviceId==null||deviceId.isEmpty)return;
-    try{await dio.delete('/devices/push-token/me/$deviceId');}catch(_){}
+    if(deviceId!=null&&deviceId.isNotEmpty){try{await dio.delete('/devices/push-token/me/$deviceId');}catch(_){}}
     await _tokenSubscription?.cancel();_tokenSubscription=null;
     await _messageSubscription?.cancel();_messageSubscription=null;
     try{await FirebaseMessaging.instance.deleteToken();}catch(_){}
