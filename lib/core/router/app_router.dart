@@ -28,7 +28,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
     GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
     GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
     ShellRoute(
-      builder: (context, state, child) => AppShell(child: child, location: state.uri.path),
+      builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
       routes: [
         GoRoute(path: '/home', builder: (context, state) => const AttendancePage()),
         GoRoute(path: '/attendance', builder: (context, state) => const AttendancePage()),
