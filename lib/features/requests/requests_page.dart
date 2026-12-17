@@ -140,9 +140,9 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
       initialTime: TimeOfDay.now(),
     );
     if (time != null) {
-      controller.text = time.hour.toString().padLeft(2, '0') +
-          ':' +
-          time.minute.toString().padLeft(2, '0');
+      final hour = time.hour.toString().padLeft(2, '0');
+      final minute = time.minute.toString().padLeft(2, '0');
+      controller.text = '$hour:$minute';
     }
   }
 
