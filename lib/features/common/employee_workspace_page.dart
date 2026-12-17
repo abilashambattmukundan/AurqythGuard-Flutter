@@ -26,7 +26,14 @@ class _EmployeeWorkspacePageState extends ConsumerState<EmployeeWorkspacePage>{
   }catch(e){_message('Submission failed: $e');}
   finally{if(mounted)setState(()=>_sending=false);}
  }
- Future<void> _transition(Map<String,dynamic> item,String status) async{\n  final id=fieldValue(item,['id'],fallback:'');if(id.isEmpty||id=='—')return;\n  setState(()=>_busy.add(id));\n  try{await ref.read(apiRepositoryProvider).dio.patch('/mobile/${widget.category}/$id',data:{'status':status});setState(()=>_future=_load());}\n  catch(e){_message('Workflow update failed: $e');}\n  finally{if(mounted)setState(()=>_busy.remove(id));}\n }\n void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
+ Future<void> _transition(Map<String,dynamic> item,String status) async{
+  final id=fieldValue(item,['id'],fallback:'');if(id.isEmpty||id=='—')return;
+  setState(()=>_busy.add(id));
+  try{await ref.read(apiRepositoryProvider).dio.patch('/mobile/${widget.category}/$id',data:{'status':status});setState(()=>_future=_load());}
+  catch(e){_message('Workflow update failed: $e');}
+  finally{if(mounted)setState(()=>_busy.remove(id));}
+ }
+ void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
  @override void dispose(){_title.dispose();_description.dispose();_details.dispose();super.dispose();}
  @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(16),children:[
   SectionTitle(widget.title,subtitle:widget.subtitle),const SizedBox(height:14),
