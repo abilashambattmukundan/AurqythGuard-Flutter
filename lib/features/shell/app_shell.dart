@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/theme/app_theme.dart';
+
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.child, required this.location});
+  final Widget child;
+  final String location;
+  static const _destinations = [
+    ('/home', 'Home', Icons.grid_view_rounded),
+    ('/visits', 'Visits', Icons.location_on_outlined),
+    ('/tasks', 'Tasks', Icons.checklist_rounded),
+    ('/requests', 'Requests', Icons.calendar_month_outlined),
+    ('/profile', 'Profile', Icons.person_outline_rounded),
+  ];
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = _destinations.indexWhere((d) => d.$1 == location);
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(children: [
+          Container(width: 30, height: 30, decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(9),
+            gradient: const LinearGradient(colors: [AppColors.cyanBright, AppColors.cyan])),
+            child: const Icon(Icons.shield_outlined, size: 18, color: AppColors.bg)),
+          const SizedBox(width: 9),
+          const Text('AURQYTH', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+          const Text(' GUARD', style: TextStyle(color: AppColors.cyan, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+        ]),
+        actions: [
+          IconButton(tooltip: 'Notifications', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_none_rounded)),
+          const SizedBox(width: 6),
+        ],
+      ),
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selected < 0 ? 0 : selected,
+        onDestinationSelected: (i) => context.go(_destinations[i].$1),
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.cyan.withValues(alpha: .14),
+        destinations: _destinations.map((d) => NavigationDestination(icon: Icon(d.$3), label: d.$2)).toList(),
+      ),
+    );
+  }
+}
