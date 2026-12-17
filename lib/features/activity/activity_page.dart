@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../common/api_list_page.dart';
 class ActivityPage extends StatelessWidget {
   const ActivityPage({super.key});
