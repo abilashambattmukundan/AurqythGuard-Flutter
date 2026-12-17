@@ -3,37 +3,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
-
-class PrivacyPage extends ConsumerStatefulWidget {
-  const PrivacyPage({super.key});
-  @override
-  ConsumerState<PrivacyPage> createState() => _PrivacyPageState();
+class PrivacyPage extends ConsumerStatefulWidget{
+ const PrivacyPage({super.key});
+ @override ConsumerState<PrivacyPage> createState()=>_PrivacyPageState();
 }
-class _PrivacyPageState extends ConsumerState<PrivacyPage> {
-  late Future<Map<String, dynamic>> _future;
-  @override
-  void initState() { super.initState(); _future = ref.read(apiRepositoryProvider).get('/privacy'); }
-  @override
-  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
-    future: _future,
-    builder: (context, s) => ListView(padding: const EdgeInsets.all(16), children: [
-      const SectionTitle('Privacy & data', subtitle: 'Understand how your organisation governs employee information.'),
-      const SizedBox(height: 14),
-      if (s.connectionState == ConnectionState.waiting) const Center(child: CircularProgressIndicator())
-      else if (s.hasError) const GlassCard(child: Text('Privacy settings are currently unavailable.'))
-      else ...s.data!.entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 9), child: GlassCard(child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.shield_outlined, color: AppColors.cyan, size: 19),
-          const SizedBox(width: 10),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(e.key, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 5), Text(e.value.toString(), style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4)),
-          ])),
-        ],
-      )))),
-      const SizedBox(height: 8),
-      const Text('Location is requested for explicit work actions and is governed by your organisation’s disclosed schedule. Contact your administrator to exercise applicable privacy rights.', style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.5)),
-    ]),
-  );
+class _PrivacyPageState extends ConsumerState<PrivacyPage>{
+ bool _attendance=true,_visits=true,_push=true,_updates=false,_loading=true,_saving=false;
+ @override void initState(){super.initState();_load();}
+ Future<void> _load() async{
+  try{final p=await ref.read(apiRepositoryProvider).get('/privacy/me');
+   if(mounted)setState(()=>{_attendance=p['locationForAttendance']!=false,_visits=p['locationForVisits']!=false,_push=p['pushNotifications']!=false,_updates=p['productUpdates']==true,_loading=false});
+  }catch(e){if(mounted)setState(()=>_loading=false);_message('Could not load preferences: $e');}
+ }
+ void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
+ Future<void> _save() async{
+  setState(()=>_saving=true);
+  try{await ref.read(apiRepositoryProvider).dio.put('/privacy/me',data:{'locationForAttendance':_attendance,'locationForVisits':_visits,'pushNotifications':_push,'productUpdates':_updates});_message('Privacy preferences saved.');}
+  catch(e){_message('Could not save preferences: $e');}
+  finally{if(mounted)setState(()=>_saving=false);}
+ }
+ Widget _switch(String title,String subtitle,bool value,ValueChanged<bool> change)=>SwitchListTile(value:value,onChanged:change,title:Text(title),subtitle:Text(subtitle,style:const TextStyle(color:AppColors.muted,fontSize:11)),activeThumbColor:AppColors.cyan,contentPadding:EdgeInsets.zero);
+ @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(16),children:[
+  const SectionTitle('Privacy & data',subtitle:'Control optional employee app preferences. Organisation policies and legal obligations still apply.'),
+  const SizedBox(height:14),
+  if(_loading)const Center(child:CircularProgressIndicator()) else GlassCard(child:Column(children:[
+   _switch('Location for attendance','Allow location to be attached when you explicitly record GPS attendance.',_attendance,(v)=>setState(()=>_attendance=v)),
+   _switch('Location for visits','Allow location for explicit customer visit actions.',_visits,(v)=>setState(()=>_visits=v)),
+   _switch('Push notifications','Receive operational alerts on this device.',_push,(v)=>setState(()=>_push=v)),
+   _switch('Product updates','Receive optional product and feature announcements.',_updates,(v)=>setState(()=>_updates=v)),
+   const SizedBox(height:12),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:_saving?null:_save,child:_saving?const CircularProgressIndicator():const Text('Save preferences'))),
+  ])),
+  const SizedBox(height:12),
+  const Text('These settings do not disable legally required processing or organisation attendance controls. Location must only be requested for an explicit action, not collected continuously.',style:TextStyle(color:AppColors.muted,fontSize:11,height:1.5)),
+ ]);
 }
