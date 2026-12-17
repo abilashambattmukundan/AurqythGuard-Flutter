@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
@@ -25,6 +26,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   }
   @override
   void dispose() { _name.dispose(); super.dispose(); }
+  String? finalUrl(Map<String, dynamic> row) { final value = row['documentUrl'] ?? row['downloadUrl']; return value is String && value.startsWith('https://') ? value : null; }
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
     future: _future,
@@ -43,6 +45,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       else ...s.data!.map((d) => Padding(padding: const EdgeInsets.only(bottom: 9), child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(fieldValue(d, ['title','documentType','name']), style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 5), Text(fieldValue(d, ['companyName','issuer']), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        finalUrl(d) != null ? TextButton.icon(onPressed: () => launchUrl(Uri.parse(finalUrl(d)!), mode: LaunchMode.externalApplication), icon: const Icon(Icons.open_in_new), label: const Text('Review document')) : const SizedBox.shrink(),
         const SizedBox(height: 9), Row(children: [
           Expanded(child: Text(fieldValue(d, ['status','signatureStatus']), style: const TextStyle(color: AppColors.cyan, fontSize: 11))),
           OutlinedButton(onPressed: _consent && _name.text.trim().isNotEmpty ? () => _sign(fieldValue(d, ['id'])) : null, child: const Text('Sign')),
