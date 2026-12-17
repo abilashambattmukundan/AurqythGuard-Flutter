@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_card.dart';
+import 'work_schedule.dart';
 
 class WorkModeGate extends ConsumerStatefulWidget {
   const WorkModeGate({super.key, required this.child});
