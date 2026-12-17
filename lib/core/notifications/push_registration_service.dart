@@ -87,8 +87,8 @@ class PushRegistrationService{
     final deviceId=await _storage.read(key:_deviceKey);
     if(deviceId==null||deviceId.isEmpty)return;
     try{await dio.delete('/devices/push-token/me/$deviceId');}catch(_){}
-    try{await FirebaseMessaging.instance.deleteToken();}catch(_){}
     await _tokenSubscription?.cancel();_tokenSubscription=null;
     await _messageSubscription?.cancel();_messageSubscription=null;
+    try{await FirebaseMessaging.instance.deleteToken();}catch(_){}
   }
 }
