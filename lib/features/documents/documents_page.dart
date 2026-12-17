@@ -47,10 +47,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         leading:const Icon(Icons.description_outlined,color:AppColors.cyan),
         title:Text(fieldValue(d,['name','title'])),
         subtitle:Text('${fieldValue(d,['contentType'])} · ${fieldValue(d,['sizeBytes'])} bytes'),
-        trailing:IconButton(onPressed:busy?null:()=>_download(d),icon:busy?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.download_outlined,color:AppColors.cyan)),
+        trailing:Wrap(spacing:0,children:[IconButton(tooltip:'Download',onPressed:busy?null:()=>_download(d),icon:busy?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.download_outlined,color:AppColors.cyan)),IconButton(tooltip:'Acknowledge',onPressed:_downloading.contains('ack-$id')?null:()=>_acknowledge(d),icon:const Icon(Icons.draw_outlined,color:AppColors.cyan))]),
       )));
     }),
     const SizedBox(height:8),
-    const Text('The current backend supports employee document listing and download. Electronic signature and document retention workflows are not exposed by its API.',style:TextStyle(color:AppColors.muted,fontSize:11)),
+    const Text('Document acknowledgement records are bound to the current file SHA-256 digest and authenticated employee. This is an acknowledgement record, not a certificate-backed digital signature.',style:TextStyle(color:AppColors.muted,fontSize:11)),
   ]));
 }
