@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 /// Deterministic local API substitute for development, demos and UI testing.
 /// No network request is made while demo mode is enabled.
 class DemoApiInterceptor extends Interceptor {
+  String? _checkInAt;
+  String? _checkOutAt;
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final path = options.path;
