@@ -12,6 +12,7 @@ import '../../core/storage/attendance_outbox.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/async_state.dart';
 import '../../core/widgets/glass_card.dart';
+import '../workmode/work_schedule.dart';
 
 final attendanceOutboxProvider = Provider<AttendanceOutbox>((ref) => AttendanceOutbox(const FlutterSecureStorage(
   aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -24,7 +25,7 @@ class AttendancePage extends ConsumerStatefulWidget {
   ConsumerState<AttendancePage> createState() => _AttendancePageState();
 }
 class _AttendancePageState extends ConsumerState<AttendancePage> {
-  Map<String, dynamic>? _attendance, _policy;
+  Map<String, dynamic>? _attendance, _policy, _office;
   bool _loading = true, _busy = false;
   String? _error, _qrValue;
   int _pending = 0;
@@ -37,7 +38,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     try {
       final api = ref.read(apiRepositoryProvider);
       final values = await Future.wait([api.get('/attendance/me'), api.get('/hr/office-location/employee'), api.get('/work-mode/policy')]);
-      _attendance = values[0]; _policy = values[2];
+      _attendance = values[0]; _office = values[1]; _policy = values[2];
       final outbox = await ref.read(attendanceOutboxProvider).pending();
       _pending = outbox.length;
     } catch (e) { _error = e.toString(); }
@@ -50,11 +51,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     final start = (policy['startTime'] ?? policy['workStart'] ?? '').toString();
     final end = (policy['endTime'] ?? policy['workEnd'] ?? '').toString();
     if (!RegExp(r'^\d{2}:\d{2}$').hasMatch(start) || !RegExp(r'^\d{2}:\d{2}$').hasMatch(end)) return false;
-    final now = TimeOfDay.now();
-    final current = now.hour * 60 + now.minute;
-    final a = int.parse(start.substring(0, 2)) * 60 + int.parse(start.substring(3));
-    final b = int.parse(end.substring(0, 2)) * 60 + int.parse(end.substring(3));
-    return a <= b ? current >= a && current <= b : current >= a || current <= b;
+    return WorkSchedule.isWithinWindow(now: DateTime.now(), start: start, end: end);
   }
   Future<void> _scanQr() async {
     final value = await showModalBottomSheet<String>(context: context, isScrollControlled: true,
@@ -77,6 +74,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   }
   Future<void> _record(String action) async {
     if (!_withinWindow) { _show('Attendance is available only during your assigned work window.'); return; }
+    if (_policy?['requireQrForAttendance'] == true && (_qrValue == null || _qrValue!.isEmpty)) { _show('Scan the required attendance QR challenge first.'); return; }
     setState(() => _busy = true);
     try {
       final position = await _position();
@@ -118,6 +116,8 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       const SizedBox(height: 5), const Text('Your workday, verified and in sync.', style: TextStyle(color: AppColors.muted)),
       const SizedBox(height: 20),
       GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(fieldValue(_office ?? {}, ['officeName','name'], fallback: 'Assigned office'), style: const TextStyle(color: AppColors.cyan, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
         Row(children: [const Expanded(child: SectionTitle('Today’s attendance', subtitle: 'Fresh location is requested only when you check in or out.')), IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh, color: AppColors.muted))]),
         const SizedBox(height: 14),
         Row(children: [
