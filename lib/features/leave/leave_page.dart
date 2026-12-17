@@ -60,7 +60,7 @@ class _LeavePageState extends ConsumerState<LeavePage>{
   GlassCard(child:Column(children:[
    FutureBuilder<List<Map<String,dynamic>>>(future:_attendance,builder:(context,s){
     final rows=s.data??[];
-    return DropdownButtonFormField<String>(value:_recordId,decoration:const InputDecoration(labelText:'Attendance event to correct'),items:rows.map((r)=>DropdownMenuItem(value:fieldValue(r,['id']),child:Text('${fieldValue(r,['eventType'])} · ${fieldValue(r,['occurredAt'])}'))).toList(),onChanged:s.hasError||rows.isEmpty?null:(v)=>setState(()=>_recordId=v));
+    return DropdownButtonFormField<String>(initialValue:_recordId,decoration:const InputDecoration(labelText:'Attendance event to correct'),items:rows.map((r)=>DropdownMenuItem(value:fieldValue(r,['id']),child:Text('${fieldValue(r,['eventType'])} · ${fieldValue(r,['occurredAt'])}'))).toList(),onChanged:s.hasError||rows.isEmpty?null:(v)=>setState(()=>_recordId=v));
    }),
    const SizedBox(height:8),OutlinedButton.icon(onPressed:_pickProposedTime,icon:const Icon(Icons.access_time),label:Text('Proposed time: ${_proposedAt.toLocal().toString().substring(0,16)}')),
    const SizedBox(height:8),TextField(controller:_correctionReason,minLines:2,maxLines:3,decoration:const InputDecoration(labelText:'Correction reason')),
