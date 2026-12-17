@@ -110,20 +110,20 @@ class DemoApiInterceptor extends Interceptor {
     if (path.contains('reimbursement-notes')) return [{'id':'DEMO-REC-01','title':'Taxi receipt','description':'Demo receipt attachment','status':'Submitted'}];
     if (path.contains('visit')) {
       return [
-        {'id': 'VIS-001', 'title': 'Northwind Traders', 'customerName': 'Northwind Traders', 'status': 'Scheduled', 'location': 'Kozhikode', 'scheduledAt': 'Today, 10:30 AM'},
-        {'id': 'VIS-002', 'title': 'Bluewave Systems', 'customerName': 'Bluewave Systems', 'status': 'In progress', 'location': 'Kozhikode', 'scheduledAt': 'Today, 2:00 PM'},
+        {'id': 'VIS-001', 'title': 'Northwind Traders', 'customerName': 'Northwind Traders', 'status': 'Planned', 'state':'Planned', 'location': 'Kozhikode', 'plannedAt': 'Today, 10:30 AM'},
+        {'id': 'VIS-002', 'title': 'Bluewave Systems', 'customerName': 'Bluewave Systems', 'status': 'Started', 'state':'Started', 'location': 'Kozhikode', 'plannedAt': 'Today, 2:00 PM'},
       ];
     }
     if (path.contains('task')) {
       return [
-        {'id': 'TSK-001', 'title': 'Complete site verification', 'description': 'Verify customer premises and capture notes.', 'status': 'In progress', 'priority': 'High'},
-        {'id': 'TSK-002', 'title': 'Submit daily report', 'description': 'Review and submit today’s field report.', 'status': 'Pending', 'priority': 'Normal'},
+        {'id': 'TSK-001', 'title': 'Complete site verification', 'description': 'Verify customer premises and capture notes.', 'status': 'InProgress', 'priority': 'High'},
+        {'id': 'TSK-002', 'title': 'Submit daily report', 'description': 'Review and submit today’s field report.', 'status': 'Assigned', 'priority': 'Normal'},
       ];
     }
     if (path.contains('notification')) {
       return [
-        {'id': 'NTF-001', 'title': 'Schedule updated', 'message': 'Your field schedule is ready.', 'createdAt': 'Today'},
-        {'id': 'NTF-002', 'title': 'Policy reminder', 'message': 'Remember to check in at your assigned location.', 'createdAt': 'Yesterday'},
+        {'id': 'NTF-001', 'title': 'Schedule updated', 'description': 'Your field schedule is ready.', 'status':'Submitted','createdAt': 'Today'},
+        {'id': 'NTF-002', 'title': 'Policy reminder', 'description': 'Remember to check in at your assigned location.', 'status':'Acknowledged','createdAt': 'Yesterday'},
       ];
     }
     if (path.contains('leave')) {
