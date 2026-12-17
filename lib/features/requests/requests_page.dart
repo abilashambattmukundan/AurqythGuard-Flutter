@@ -27,8 +27,11 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
     if (mounted) setState(() => _loading = false);
   }
   Future<void> _submit() async {
-    if (_reason.text.trim().isEmpty) return;
-    if (_type == 'claim' && _proof == null) { _message('Please attach proof for your expense claim.'); return; }
+    if (_reason.text.trim().isEmpty) { _message('Enter a reason for this request.'); return; }
+    if (_type == 'leave' && (_from.text.isEmpty || _to.text.isEmpty)) { _message('Select the leave start and end dates.'); return; }
+    if (_type == 'permission' && (_startTime.text.isEmpty || _endTime.text.isEmpty)) { _message('Select the permission start and end times.'); return; }
+    if (_type == 'claim' && (_proof == null || _proof!.path == null)) { _message('Attach a readable proof file for your expense claim.'); return; }
+    if (_type == 'claim' && (double.tryParse(_amount.text) ?? 0) <= 0) { _message('Enter a valid claim amount.'); return; }
     setState(() => _sending = true);
     try {
       final dio = ref.read(apiRepositoryProvider).dio;
