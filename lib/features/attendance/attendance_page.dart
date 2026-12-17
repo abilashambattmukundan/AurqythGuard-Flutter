@@ -115,7 +115,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
       ]),
       const SizedBox(height:8),
       Row(children:[
-        Expanded(child:OutlinedButton.icon(onPressed:_busy||_attendance?['lastEvent']!='breakstart'?true:false?null:()=>_record('break-end'),icon:const Icon(Icons.play_arrow),label:const Text('End break'))),
+        Expanded(child:OutlinedButton.icon(onPressed:(_busy||_attendance?['lastEvent']!='breakstart')?null:()=>_record('break-end'),icon:const Icon(Icons.play_arrow),label:const Text('End break'))),
         const SizedBox(width:8),
         Expanded(child:OutlinedButton.icon(onPressed:_busy||(_attendance?['checkInAt']==null)||(_attendance?['checkOutAt']!=null)||!['checkin','breakend'].contains(_attendance?['lastEvent'])?null:()=>_record('check-out'),icon:const Icon(Icons.logout),label:const Text('Check out'))),
       ]),
