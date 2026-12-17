@@ -20,10 +20,10 @@ class AttendanceOutbox {
     }
   }
 
-  Future<void> enqueue(String event, Map<String, dynamic> payload) async {
+  Future<void> enqueue(String event, Map<String, dynamic> payload, {required String idempotencyKey}) async {
     final items = await pending();
     items.add({
-      'idempotencyKey': _uuid.v4(),
+      'idempotencyKey': idempotencyKey,
       'event': event,
       'payload': payload,
       'queuedAt': DateTime.now().toUtc().toIso8601String(),
@@ -35,12 +35,15 @@ class AttendanceOutbox {
     final items = await pending();
     final remaining = <Map<String, dynamic>>[];
     var sent = 0;
-    for (final item in items) {
+    for (var index = 0; index < items.length; index++) {
+      final item = items[index];
       try {
         await send(item);
         sent++;
       } catch (_) {
-        remaining.add(item);
+        // Preserve event order; later check-out events must not overtake a failed check-in.
+        remaining.addAll(items.skip(index));
+        break;
       }
     }
     await storage.write(key: _key, value: jsonEncode(remaining));
