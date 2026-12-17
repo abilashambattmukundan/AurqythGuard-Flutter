@@ -15,5 +15,6 @@ class SessionStore {
   Future<void> clear() async {
     await _storage.delete(key: 'access_token');
     await _storage.delete(key: 'profile');
+    await _storage.delete(key: 'biometric_enabled');
   }
 }
