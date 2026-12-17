@@ -9,7 +9,7 @@ class ExpensesPage extends StatelessWidget {
   const ExpensesPage({super.key});
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
+  Widget build(BuildContext context) => const DefaultTabController(
     length: 3,
     child: const Column(
       children: [
