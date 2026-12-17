@@ -17,8 +17,6 @@ class PushRegistrationService{
   static final _local=FlutterLocalNotificationsPlugin();
   static StreamSubscription<String>? _tokenSubscription;
   static StreamSubscription<RemoteMessage>? _messageSubscription;
-  static bool _initialized=false;
-  static String? _platform;
 
   static bool get configured=>!AppConfig.demoMode&&AppConfig.firebaseApiKey.isNotEmpty&&
     AppConfig.firebaseAppId.isNotEmpty&&AppConfig.firebaseMessagingSenderId.isNotEmpty&&AppConfig.firebaseProjectId.isNotEmpty;
@@ -43,7 +41,6 @@ class PushRegistrationService{
       if(token!=null&&token.isNotEmpty)await _registerToken(dio,token);
       _tokenSubscription??=messaging.onTokenRefresh.listen((value){unawaited(_registerToken(dio,value));});
       _messageSubscription??=FirebaseMessaging.onMessage.listen((message){unawaited(_showForeground(message));});
-      _initialized=true;
     }catch(_){
       // Missing APNs/FCM project setup must not block employee sign-in.
     }
@@ -70,7 +67,6 @@ class PushRegistrationService{
     await dio.post('/devices/push-token',data:{
       'deviceId':await _deviceId(),'platform':platform,'token':token,
     });
-    _platform=platform;
   }
 
   static Future<void> _showForeground(RemoteMessage message) async{
@@ -94,6 +90,5 @@ class PushRegistrationService{
     try{await FirebaseMessaging.instance.deleteToken();}catch(_){}
     await _tokenSubscription?.cancel();_tokenSubscription=null;
     await _messageSubscription?.cancel();_messageSubscription=null;
-    _initialized=false;_platform=null;
   }
 }
