@@ -12,7 +12,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage>{
  @override void initState(){super.initState();_load();}
  Future<void> _load() async{
   try{final p=await ref.read(apiRepositoryProvider).get('/privacy/me');
-   if(mounted)setState(()=>{_attendance=p['locationForAttendance']!=false,_visits=p['locationForVisits']!=false,_push=p['pushNotifications']!=false,_updates=p['productUpdates']==true,_loading=false});
+   if(mounted)setState(() {_attendance=p['locationForAttendance']!=false;_visits=p['locationForVisits']!=false;_push=p['pushNotifications']!=false;_updates=p['productUpdates']==true;_loading=false;});
   }catch(e){if(mounted)setState(()=>_loading=false);_message('Could not load preferences: $e');}
  }
  void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
