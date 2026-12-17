@@ -41,22 +41,22 @@ jobs:
           is_kotlin = p.suffix == '.kts'
           if is_kotlin:
               if 'isCoreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+                  s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
               dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
               if dependency not in s:
                   if 'dependencies {' in s:
-                      s = s.replace('dependencies {', 'dependencies {\\n    ' + dependency, 1)
+                      s = s.replace('dependencies {', 'dependencies {\n    ' + dependency, 1)
                   else:
-                      s += '\\ndependencies {\\n    ' + dependency + '\\n}\\n'
+                      s += '\ndependencies {\n    ' + dependency + '\n}\n'
           else:
               if 'coreLibraryDesugaringEnabled' not in s:
-                  s = s.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+                  s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
               dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
               if dependency not in s:
                   if 'dependencies {' in s:
-                      s = s.replace('dependencies {', 'dependencies {\\n    ' + dependency, 1)
+                      s = s.replace('dependencies {', 'dependencies {\n    ' + dependency, 1)
                   else:
-                      s += '\\ndependencies {\\n    ' + dependency + '\\n}\\n'
+                      s += '\ndependencies {\n    ' + dependency + '\n}\n'
           p.write_text(s)
           print(f'Configured core library desugaring in {p}')
           PY
