@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: flutter-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -60,14 +62,15 @@ jobs:
       - name: Android debug build
         run: flutter build apk --debug
       - name: Persist generated Android and iOS projects
-        if: github.event_name == 'push' && github.ref == 'refs/heads/development/flutter-app'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/development/flutter-app') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android ios pubspec.lock .metadata
           if ! git diff --cached --quiet; then
             git commit -m "chore(flutter): add generated Android and iOS platform projects"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            git push origin "HEAD:${TARGET_BRANCH}"
           fi
   ios-build:
     runs-on: macos-latest
