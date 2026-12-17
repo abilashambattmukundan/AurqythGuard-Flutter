@@ -69,6 +69,26 @@ jobs:
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
       - name: Resolve packages
         run: flutter pub get
+      - name: Align Android plugin compile SDK versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          cache = Path.home() / '.pub-cache' / 'hosted' / 'pub.dev'
+          changed = []
+          for build_file in cache.glob('*/android/build.gradle*'):
+              source = build_file.read_text()
+              updated = re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36', source)
+              updated = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', updated)
+              updated = re.sub(r'compileSdkVersion\s+34\b', 'compileSdkVersion 36', updated)
+              updated = re.sub(r'compileSdk\s*=\s*34\b', 'compileSdk = 36', updated)
+              if updated != source:
+                  build_file.write_text(updated)
+                  changed.append(str(build_file))
+          print('Updated Android plugin compile SDK files:', changed)
+          if not changed:
+              raise SystemExit('No Android plugin Gradle files required compile SDK alignment.')
+          PY
       - name: Static analysis
         run: flutter analyze --fatal-warnings
       - name: Unit and widget tests
