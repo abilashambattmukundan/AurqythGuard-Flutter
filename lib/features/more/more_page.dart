@@ -13,6 +13,7 @@ class MorePage extends StatelessWidget {
     ('Routes','/routes',Icons.route_outlined),
     ('Activity','/activity',Icons.timeline),
     ('Onboarding','/onboarding',Icons.fact_check_outlined),
+    ('Privacy & data','/privacy',Icons.shield_outlined),
     ('Support','/support',Icons.support_agent),
     ('Notifications','/notifications',Icons.notifications_none),
   ];
