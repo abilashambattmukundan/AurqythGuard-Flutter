@@ -165,6 +165,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 )),
               ]),
             ])),
+            const SizedBox(height: 12),
+            const Text('Employee access only · Administrator accounts use the web portal.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 10)),
             const SizedBox(height: 24),
             const Center(child: Text('© AurqythGuard · Secure field operations', style: TextStyle(color: AppColors.muted, fontSize: 10))),
           ],
