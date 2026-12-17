@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_auth/local_auth.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_data.dart';
 import '../../core/theme/app_theme.dart';
@@ -20,6 +21,12 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       return;
     }
     try {
+      if (await ref.read(sessionStoreProvider).biometricEnabled()) {
+        final auth = LocalAuthentication();
+        final supported = await auth.isDeviceSupported() && await auth.canCheckBiometrics;
+        final unlocked = supported && await auth.authenticate(localizedReason: 'Unlock your AurqythGuard employee workspace', options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true));
+        if (!unlocked) { if (mounted) context.go('/login'); return; }
+      }
       await ref.read(apiRepositoryProvider).get('/identity/me');
       if (mounted) context.go('/home');
     } catch (_) {
