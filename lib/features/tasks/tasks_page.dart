@@ -47,7 +47,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
           Row(children: [Expanded(child: Text('Due: ${fieldValue(t, ['dueAt'])}', style: const TextStyle(fontSize: 11, color: AppColors.muted))), Text(status, style: const TextStyle(color: AppColors.cyan, fontSize: 11))]),
           const SizedBox(height: 8),
           if (status.toLowerCase() != 'completed') Wrap(spacing: 8, children: [
-            if (status.toLowerCase() == 'pending' || status.toLowerCase() == 'assigned')
+            if (status.toLowerCase() == 'assigned')
+              OutlinedButton(onPressed: busy ? null : () => _change(t, 'Accepted'), child: const Text('Accept task')),
+            if (status.toLowerCase() == 'accepted')
               OutlinedButton(onPressed: busy ? null : () => _change(t, 'InProgress'), child: const Text('Start task')),
             ElevatedButton(onPressed: busy ? null : () => _change(t, 'Completed'), child: busy ? const SizedBox(width: 16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : const Text('Complete')),
           ]),
