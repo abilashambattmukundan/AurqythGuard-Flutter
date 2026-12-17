@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:uuid/uuid.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_data.dart';
 import '../../core/storage/attendance_outbox.dart';
@@ -89,12 +90,13 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
         'capturedAt': DateTime.now().toUtc().toIso8601String(),
         if (_qrValue != null) 'qrToken': _qrValue,
       };
+      final idempotencyKey = const Uuid().v4();
       try {
         await ref.read(dioProvider).post('/attendance/$action', data: payload,
-          options: Options(headers: {'Idempotency-Key': DateTime.now().microsecondsSinceEpoch.toString()}));
+          options: Options(headers: {'Idempotency-Key': idempotencyKey}));
       } on DioException catch (e) {
         if (e.response != null) rethrow;
-        await ref.read(attendanceOutboxProvider).enqueue(action, payload);
+        await ref.read(attendanceOutboxProvider).enqueue(action, payload, idempotencyKey: idempotencyKey);
         _show('Connection unavailable. Attendance event saved securely for synchronization.');
       }
       _qrValue = null;
