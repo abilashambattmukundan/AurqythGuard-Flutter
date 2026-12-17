@@ -1,39 +1,41 @@
-# Mobile API integration gaps
+# Mobile API integration status
 
-This document is reconciled against the current backend route map. It distinguishes working contracts from unsupported product capabilities so the mobile client does not silently call guessed endpoints.
+This file is aligned with the employee API additions on the backend branch `feature/flutter-mobile-api-completion`. The Flutter feature branch must be validated against that backend branch; until both are merged/deployed together, new endpoints will not exist on backend main.
 
-## Implemented native session contract
-- POST /api/v1/identity/login accepts tenantCode, email, password and optional inline mfaCode.
-- The mobile client sends X-Client-Type: mobile and receives a JSON accessToken/refreshToken pair.
-- POST /api/v1/identity/refresh accepts { refreshToken } and rotates the token pair.
-- POST /api/v1/identity/logout revokes the refresh token.
-- GET /api/v1/identity/me returns the authoritative employee identity.
-- Administrator roles use the Entra-authenticated web application; Flutter remains an employee client.
-
-## Implemented employee contracts
-- Attendance: GET /attendance/me; POST /attendance/events; POST /attendance/sync; POST /attendance/qr-challenges; POST /attendance/qr-redeem; GET/POST /attendance/corrections/me and /attendance/corrections.
+## Integrated employee contracts
+- Session: POST /identity/login, /identity/refresh, /identity/logout; GET /identity/me.
+- Attendance: GET /attendance/me; POST /attendance/events and /attendance/sync; POST /attendance/qr-redeem; GET/POST /attendance/corrections/me and /attendance/corrections; GET /attendance/exceptions/me.
 - Leave: GET /leave/me; POST /leave.
-- Tasks: GET /tasks/me; PATCH /tasks/{taskId}/status.
-- Visits: GET /visits/me; PATCH /visits/{visitId} with start or complete action.
-- Expenses: GET /expenses/me; POST /expenses.
-- Payroll: GET /payroll/me (published records only).
-- Documents: GET /documents/me; GET /documents/{documentId}; DELETE /documents/{documentId} (manager permission).
-- Devices: POST /devices; GET /devices (employee.read); DELETE /devices/{deviceId}.
+- Tasks: GET /tasks/me; PATCH /tasks/{taskId}/status with Assigned -> Accepted -> InProgress -> Completed.
+- Visits: GET /visits/me; PATCH /visits/{visitId}; POST /visits/me/{visitId}/evidence; GET /visits/me/{visitId}/evidence/{evidenceId}.
+- CRM: GET /crm/leads/me; POST /crm/leads/{leadId}/follow-ups/me.
+- Customer contact verification: POST /customer-verifications/challenges; POST /customer-verifications/{id}/verify. Email possession only; five-minute expiry and five attempts.
+- Employee workspace records: GET/POST /mobile/{category}; PATCH /mobile/{category}/{id}. Supported categories include route-plans, territory-assignments, campaigns, support-tickets, onboarding, daily-reports, activity, customer-discovery and reimbursement-notes.
+- Requests: GET/POST /requests/me.
+- Schedule: GET /schedules/me; includes weekly schedule and published schedule exceptions.
+- Expenses/reimbursements: GET/POST /expenses; GET /expenses/me; GET /reimbursements/me.
+- Payroll: GET /payroll/me; GET /payroll/me/{payrollId}/pdf. PDF is a summary of published record values, not a statutory payroll calculation engine.
+- Documents: GET /documents/me; GET /documents/{documentId}; POST /documents/me/{documentId}/acknowledge. Acknowledgement is bound to file SHA-256, not a certificate-backed digital signature.
+- Notifications: GET /mobile/notifications; PATCH /mobile/notifications/{id} to acknowledge. Manager publishing: POST /notifications (employee.manage), delivery via configured webhook.
+- Privacy: GET/PUT /privacy/me.
 
-## Required client behavior
-- Attendance events must use EventType (CheckIn, CheckOut, BreakStart, BreakEnd), OccurredAt, Source (Gps, Qr, Pin, Manager, OfflineSync), IdempotencyKey and optional GPS coordinates/accuracy.
-- QR redemption requires BranchId, Token, IdempotencyKey and OccurredAt. QR challenges are single-use and expire server-side.
-- Offline attendance must preserve order and idempotency keys. The current single-event endpoint supports OfflineSync source; batch sync is also available for 1–50 events and returns per-event outcomes.
-- Employee self-service collection routes must use /me endpoints, not manager collection endpoints.
-- Refresh token rotation and retry must remain single-flight; failed/replayed refresh must clear the local session.
-- Device enrollment and PIN/attestation trust are not yet integrated in Flutter. Biometric unlock is local OS protection, not server authentication.
+## Backend manager contracts
+- GET /mobile/admin/{category}, POST /mobile/admin and PATCH /mobile/admin/{category}/{id}, permission request.manage.
+- Manager assignments are tenant-scoped and verify the target employee belongs to the same tenant.
+- POST /notifications requires employee.manage and queues a notification outbox event.
 
-## Backend work still required before all product features can be called complete
-Customer discovery/CRM, customer verification OTP/QR, visit evidence upload, task campaigns/checklists/attachments, route/territory planning, support tickets, notification inbox and push-token registration, signed offline work-mode policy, shift/break self-service, schedule exceptions, reimbursements, PDF payslips, e-signature, onboarding, privacy preference APIs, daily reporting and productivity analytics are not exposed by the current backend route map. Do not invent endpoints or simulate server success for these capabilities.
+## Capabilities that remain external or incomplete
+- Native push token registration and FCM/APNs delivery require Firebase project configuration, native platform files and provider credentials; these are not fabricated by the client.
+- Customer OTP is email possession verification only, not legal identity, SMS, WhatsApp or customer QR identity verification. A trusted email notification webhook must be configured.
+- Route/territory and campaign endpoints are employee workflow records; they do not implement route optimization, map-matching, territory polygon engine or a full campaign management engine.
+- Visit evidence storage currently uses the configured single-node document storage adapter; production requires private object storage, malware scanning, retention and deletion controls.
+- Document acknowledgement is not a certified electronic signature.
+- Payroll PDF is a generated summary of published records; statutory payroll, tax, deductions and compliance calculations remain outside this API.
+- Biometric unlock is local OS protection only. Device attestation and employee PIN authentication require separate backend contracts.
 
 ## Release gates
-- Verify each mobile request/response against the backend contract and test authorization for employee, tenant and branch isolation.
-- Validate online and offline attendance replay, QR single-use behavior, refresh rotation, device lifecycle and API error recovery.
-- Complete Android and iOS builds and tests on the same final commit.
-- End-to-end integration requires a deployed API and test employee/tenant data. It cannot be proven by static analysis or a demo interceptor.
+- Run backend build/tests and Flutter analysis/tests after feature work is complete.
+- Validate all API contracts against a deployed backend with tenant and employee fixtures.
+- Test employee/tenant/branch isolation, token rotation, QR single-use, OTP expiry/replay, evidence upload/download authorization, offline attendance idempotency and notification outbox behavior.
+- Complete Android and iOS builds on the same final Flutter commit.
 - Do not enable background location collection; request location only for explicit attendance or visit actions.
