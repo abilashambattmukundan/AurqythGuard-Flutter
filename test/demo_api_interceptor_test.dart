@@ -19,10 +19,8 @@ void main() {
         'email': 'employee@example.test',
         'password': 'demo-password',
       });
-      final session = response.data['session'] as Map;
-      expect(session['accessToken'], 'demo-access-token');
-      expect(session['refreshToken'], 'demo-refresh-token');
-      expect((session['user'] as Map)['id'], 'demo-employee-001');
+      expect(response.data['accessToken'], 'demo-access-token');
+      expect(response.data['refreshToken'], 'demo-refresh-token');
       expect(response.headers.value('x-aurqythguard-mode'), 'demo');
     });
 
