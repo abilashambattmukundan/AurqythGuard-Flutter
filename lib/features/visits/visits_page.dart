@@ -11,18 +11,18 @@ class VisitsPage extends StatelessWidget {
   const VisitsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
+  Widget build(BuildContext context) => const DefaultTabController(
     length: 5,
-    child: Column(
+    child: const Column(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
           child: SectionTitle(
             'Customer visits',
             subtitle: 'Your planned visits, customer discovery, verification and evidence.',
           ),
         ),
-        const TabBar(
+        TabBar(
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           labelColor: AppColors.cyan,
@@ -36,7 +36,7 @@ class VisitsPage extends StatelessWidget {
             Tab(text: 'Evidence'),
           ],
         ),
-        const Expanded(
+        Expanded(
           child: TabBarView(
             children: [
               EmployeeVisitsPage(),
