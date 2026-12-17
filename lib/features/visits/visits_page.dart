@@ -1,18 +1,60 @@
 import 'package:material_ui/material_ui.dart';
-import '../common/api_tabbed_page.dart';
-class VisitsPage extends StatelessWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/network/api_data.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/glass_card.dart';
+
+class VisitsPage extends ConsumerStatefulWidget {
   const VisitsPage({super.key});
   @override
-  Widget build(BuildContext context) => const ApiTabbedPage(
-    title: 'Customer visits',
-    subtitle: 'Assigned field activity, verification and evidence.',
-    tabs: [
-      ApiTabSpec(label: 'Visits', title: 'Assigned visits', subtitle: 'Your planned and recorded customer visits.', endpoint: '/visits', icon: Icons.location_on_outlined, emptyMessage: 'No visits are assigned to you.'),
-      ApiTabSpec(label: 'Discovery', title: 'Customer discovery', subtitle: 'New customer discovery items in your permitted scope.', endpoint: '/customers/discovery', icon: Icons.person_search_outlined, emptyMessage: 'No discovery items are available.'),
-      ApiTabSpec(label: 'Lifecycle', title: 'Visit lifecycle', subtitle: 'Visit progress and lifecycle events.', endpoint: '/visits/lifecycle', icon: Icons.timeline, emptyMessage: 'No lifecycle events are available.'),
-      ApiTabSpec(label: 'Evidence', title: 'Visit evidence', subtitle: 'Evidence linked to your permitted visit records.', endpoint: '/visits/evidence', icon: Icons.fact_check_outlined, emptyMessage: 'No visit evidence is available.'),
-      ApiTabSpec(label: 'Challenges', title: 'Verification challenges', subtitle: 'Active QR and OTP verification challenges.', endpoint: '/verification/challenges', icon: Icons.qr_code_2, emptyMessage: 'No active verification challenges.'),
-      ApiTabSpec(label: 'Customer QR', title: 'Customer QR codes', subtitle: 'Customer QR records available to your permitted scope.', endpoint: '/customers/qr-codes', icon: Icons.qr_code, emptyMessage: 'No customer QR codes are available.'),
-    ],
+  ConsumerState<VisitsPage> createState() => _VisitsPageState();
+}
+class _VisitsPageState extends ConsumerState<VisitsPage> {
+  late Future<List<Map<String, dynamic>>> _future;
+  final Set<String> _busy = {};
+  @override
+  void initState() { super.initState(); _future = _load(); }
+  Future<List<Map<String, dynamic>>> _load() => ref.read(apiRepositoryProvider).list('/visits/me');
+  Future<void> _transition(Map<String, dynamic> visit, String action) async {
+    final id = fieldValue(visit, ['id'], fallback: '');
+    if (id.isEmpty || id == '—') return;
+    setState(() => _busy.add(id));
+    try {
+      await ref.read(apiRepositoryProvider).dio.patch('/visits/$id', data: {'action': action});
+      setState(() => _future = _load());
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Visit update failed: $e')));
+    } finally { if (mounted) setState(() => _busy.remove(id)); }
+  }
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+    future: _future,
+    builder: (context, s) => ListView(padding: const EdgeInsets.all(16), children: [
+      const SectionTitle('Customer visits', subtitle: 'Your assigned visits and visit lifecycle.'),
+      const SizedBox(height: 12),
+      if (s.connectionState == ConnectionState.waiting) const Center(child: CircularProgressIndicator())
+      else if (s.hasError) GlassCard(child: Text('Visits could not be loaded: ${s.error}'))
+      else if ((s.data ?? []).isEmpty) const GlassCard(child: Text('No visits are assigned to you.', style: TextStyle(color: AppColors.muted)))
+      else ...s.data!.map((v) {
+        final id = fieldValue(v, ['id'], fallback: '');
+        final state = fieldValue(v, ['state','status'], fallback: 'Planned');
+        final normalized = state.toLowerCase();
+        final busy = _busy.contains(id);
+        return Padding(padding: const EdgeInsets.only(bottom: 10), child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(fieldValue(v, ['title','name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const SizedBox(height: 7),
+          Text('Planned: ${fieldValue(v, ['plannedAt'])}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          const SizedBox(height: 7),
+          Text(state, style: const TextStyle(color: AppColors.cyan, fontSize: 11)),
+          const SizedBox(height: 8),
+          if (normalized != 'completed') ElevatedButton(
+            onPressed: busy ? null : () => _transition(v, normalized == 'planned' || normalized == 'scheduled' ? 'start' : 'complete'),
+            child: busy ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : Text(normalized == 'planned' || normalized == 'scheduled' ? 'Start visit' : 'Complete visit'),
+          ),
+        ])));
+      }),
+      const SizedBox(height: 8),
+      const Text('Customer discovery, OTP/QR confirmation and evidence upload are not currently exposed by the backend API.', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+    ]),
   );
 }
