@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +59,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     final value = await showModalBottomSheet<String>(context: context, isScrollControlled: true,
       builder: (_) => SizedBox(height: MediaQuery.sizeOf(context).height * .72, child: MobileScanner(
         onDetect: (capture) {
-          final raw = capture.barcodes.firstOrNull?.rawValue;
+          final raw = capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
           if (raw != null && raw.isNotEmpty) Navigator.of(context).pop(raw);
         },
       )));
