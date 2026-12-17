@@ -41,9 +41,9 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
       rows.sort((a,b)=>(DateTime.tryParse(fieldValue(a,['occurredAt']))??DateTime(1970)).compareTo(DateTime.tryParse(fieldValue(b,['occurredAt']))??DateTime(1970)));
       final now=DateTime.now();
       final today=rows.where((e){final d=DateTime.tryParse(fieldValue(e,['occurredAt']))?.toLocal();return d!=null&&d.year==now.year&&d.month==now.month&&d.day==now.day;}).toList();
-      String? checkIn,checkOut;
-      for(final e in today){final t=fieldValue(e,['eventType']).toLowerCase();if(t=='checkin')checkIn=fieldValue(e,['occurredAt']);if(t=='checkout')checkOut=fieldValue(e,['occurredAt']);}
-      _attendance={'checkInAt':checkIn,'checkOutAt':checkOut,'status':today.isEmpty?'Not checked in':fieldValue(today.last,['status'])};
+      String? checkIn,checkOut;String lastEvent='';
+      for(final e in today){final t=fieldValue(e,['eventType']).toLowerCase();lastEvent=t;if(t=='checkin')checkIn=fieldValue(e,['occurredAt']);if(t=='checkout')checkOut=fieldValue(e,['occurredAt']);}
+      _attendance={'checkInAt':checkIn,'checkOutAt':checkOut,'lastEvent':lastEvent,'status':today.isEmpty?'Not checked in':fieldValue(today.last,['status'])};
       _identity=Map<String,dynamic>.from(results[1].data as Map);
       _pending=(await ref.read(attendanceOutboxProvider).pending()).length;
       _error=null;
@@ -71,7 +71,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
         _qrValue=null;
       }else{
         final pos=AppConfig.demoMode?null:await _position();
-        final payload=<String,dynamic>{'eventType':action=='check-in'?'CheckIn':'CheckOut','occurredAt':now,'source':'Gps','idempotencyKey':key,
+        final payload=<String,dynamic>{'eventType':switch(action){'check-in'=>'CheckIn','check-out'=>'CheckOut','break-start'=>'BreakStart','break-end'=>'BreakEnd',_=>'CheckIn'},'occurredAt':now,'source':'Gps','idempotencyKey':key,
           if(pos!=null)'latitude':pos.latitude,'longitude':pos?.longitude,'accuracyMeters':pos?.accuracy};
         try{await ref.read(dioProvider).post('/attendance/events',data:payload);}
         on DioException catch(e){
@@ -110,8 +110,14 @@ class _AttendancePageState extends ConsumerState<AttendancePage>{
       const SizedBox(height:10),
       Row(children:[
         Expanded(child:ElevatedButton.icon(onPressed:_busy||(_attendance?['checkInAt']!=null)?null:()=>_record('check-in'),icon:const Icon(Icons.login),label:const Text('Check in'))),
-        const SizedBox(width:10),
-        Expanded(child:OutlinedButton.icon(onPressed:_busy||(_attendance?['checkInAt']==null)||(_attendance?['checkOutAt']!=null)?null:()=>_record('check-out'),icon:const Icon(Icons.logout),label:const Text('Check out'))),
+        const SizedBox(width:8),
+        Expanded(child:OutlinedButton.icon(onPressed:_busy||(_attendance?['checkInAt']==null)||(_attendance?['checkOutAt']!=null)||!['checkin','breakend'].contains(_attendance?['lastEvent'])?null:()=>_record('break-start'),icon:const Icon(Icons.coffee_outlined),label:const Text('Break'))),
+      ]),
+      const SizedBox(height:8),
+      Row(children:[
+        Expanded(child:OutlinedButton.icon(onPressed:_busy||_attendance?['lastEvent']!='breakstart'?true:false?null:()=>_record('break-end'),icon:const Icon(Icons.play_arrow),label:const Text('End break'))),
+        const SizedBox(width:8),
+        Expanded(child:OutlinedButton.icon(onPressed:_busy||(_attendance?['checkInAt']==null)||(_attendance?['checkOutAt']!=null)||!['checkin','breakend'].contains(_attendance?['lastEvent'])?null:()=>_record('check-out'),icon:const Icon(Icons.logout),label:const Text('Check out'))),
       ]),
       if(_busy)const Padding(padding:EdgeInsets.only(top:12),child:LinearProgressIndicator(color:AppColors.cyan)),
     ])),
