@@ -28,7 +28,7 @@ The app is built around the Field Employee scope in the web navigation registry.
 4. Run with your backend URL:
 
 ```sh
-flutter run --dart-define=API_BASE_URL=https://YOUR-API-HOST/api/v1
+flutter run --dart-define=DEMO_MODE=false --dart-define=API_BASE_URL=https://YOUR-API-HOST/api/v1
 ```
 
 5. Validate with `flutter analyze --fatal-warnings`, `flutter test`, `flutter build apk --debug` and `flutter build ios --simulator --no-codesign` on macOS.
