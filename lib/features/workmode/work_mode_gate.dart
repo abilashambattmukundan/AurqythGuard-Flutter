@@ -18,11 +18,11 @@ class _WorkModeGateState extends ConsumerState<WorkModeGate> with WidgetsBinding
   String? _error;
   Timer? _clock;
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); _clock = Timer.periodic(const Duration(seconds: 30), (_) { if (mounted && _policy != null) setState(() {}); }); }
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); _clock = Timer.periodic(const Duration(seconds: 30), (_) {\n      if (mounted && _policy != null) {\n        setState(() {});\n      }\n    }); }
   @override
   void dispose() { _clock?.cancel(); WidgetsBinding.instance.removeObserver(this); super.dispose(); }
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) { if (state == AppLifecycleState.resumed) _load(); }
+  void didChangeAppLifecycleState(AppLifecycleState state) {\n    if (state == AppLifecycleState.resumed) {\n      _load();\n    }\n  }
   Future<void> _load() async {
     try {
       final p = await ref.read(apiRepositoryProvider).get('/work-mode/policy');
