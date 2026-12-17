@@ -26,7 +26,7 @@ class _RequestsPageState extends ConsumerState<RequestsPage>{
   const SectionTitle('My requests',subtitle:'Submit HR and workplace requests and follow their resolution.'),
   const SizedBox(height:14),
   GlassCard(child:Column(children:[
-   DropdownButtonFormField<String>(initialValue:_category,decoration:const InputDecoration(labelText:'Request category'),items:const ['General','HR','Payroll','Permission','Complaint','Resignation','Equipment','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_category=v??'General')),
+   DropdownButtonFormField<String>(initialValue:_category,decoration:const InputDecoration(labelText:'Request category'),items:const ['General','HR','Payroll','Permission','Schedule exception','Shift change','Travel','Complaint','Resignation','Equipment','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_category=v??'General')),
    const SizedBox(height:10),TextField(controller:_description,minLines:3,maxLines:6,decoration:const InputDecoration(labelText:'Request details')),
    const SizedBox(height:12),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:_sending?null:_submit,child:_sending?const CircularProgressIndicator():const Text('Submit request'))),
   ])),
