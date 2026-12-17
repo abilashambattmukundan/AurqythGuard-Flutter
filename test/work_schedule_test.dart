@@ -12,6 +12,9 @@ void main() {
     test('supports overnight shifts', () {
       expect(WorkSchedule.isWithinWindow(now: DateTime(2026, 12, 17, 1), start: '22:00', end: '06:00'), isTrue);
     });
+    test('fails closed when start and end are identical', () {
+      expect(WorkSchedule.isWithinWindow(now: DateTime(2026, 12, 17, 10), start: '09:00', end: '09:00'), isFalse);
+    });
     test('rejects invalid policy time values', () {
       expect(WorkSchedule.isWithinWindow(now: DateTime(2026, 12, 17, 10), start: '9am', end: '18:00'), isFalse);
     });
