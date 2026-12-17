@@ -21,7 +21,7 @@ class _VisitEvidencePageState extends ConsumerState<VisitEvidencePage>{
   try{
    final form=FormData.fromMap({'file':await MultipartFile.fromFile(_file!.path!,filename:_file!.name),'caption':_caption.text.trim()});
    await ref.read(apiRepositoryProvider).dio.post('/visits/me/$_visitId/evidence',data:form);
-   _caption.clear();setState(()=>{_file=null,_evidence=ref.read(apiRepositoryProvider).list('/mobile/visit-evidence')});
+   _caption.clear();setState(() {_file=null;_evidence=ref.read(apiRepositoryProvider).list('/mobile/visit-evidence');});
    _message('Visit evidence uploaded securely.');
   }catch(e){_message('Evidence upload failed: $e');}
   finally{if(mounted)setState(()=>_busy=false);}
