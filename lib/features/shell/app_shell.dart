@@ -20,6 +20,16 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allowed = ref.watch(employeeModuleIdsProvider).valueOrNull ?? fieldEmployeeFallbackModules;
     final destinations = _destinations.where((d) => d.$4.isEmpty || allowed.contains(d.$4)).toList();
+    const routeModules = <String, String>{
+      '/home': 'overview', '/attendance': 'attendance', '/visits': 'customers-visits',
+      '/tasks': 'tasks', '/requests': 'my-requests', '/payslips': 'my-payslips',
+      '/documents': 'my-documents', '/support': 'tickets', '/notifications': 'notifications',
+      '/expenses': 'expenses', '/daily-reports': 'daily-reports', '/routes': 'routes',
+      '/activity': 'activity', '/onboarding': 'employee-onboarding', '/privacy': 'privacy',
+      '/schedules': 'schedules', '/leave': 'leave',
+    };
+    final requiredModule = routeModules[location];
+    final hasAccess = requiredModule == null || allowed.contains(requiredModule);
     final selected = destinations.indexWhere((d) => d.$1 == location);
     return Scaffold(
       appBar: AppBar(
@@ -37,7 +47,7 @@ class AppShell extends ConsumerWidget {
           const SizedBox(width: 6),
         ],
       ),
-      body: WorkModeGate(child: child),
+      body: WorkModeGate(child: hasAccess ? child : const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('This workspace is not assigned to your employee account.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted))))),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (i) => context.go(destinations[i].$1),
