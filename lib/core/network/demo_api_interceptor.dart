@@ -14,29 +14,10 @@ class DemoApiInterceptor extends Interceptor {
 
     if (path.endsWith('/identity/login') && method == 'POST') {
       data = {
-        'requiresMfa': false,
-        'session': {
-          'accessToken': 'demo-access-token',
-          'refreshToken': 'demo-refresh-token',
-          'tokenType': 'Bearer',
-          'expiresIn': 3600,
-          'user': {
-            'id': 'demo-employee-001',
-            'displayName': 'Alex Morgan',
-            'email': 'alex.morgan@example.test',
-            'role': 'Field Employee',
-            'employeeCode': 'AG-1001',
-            'branchName': 'Central Operations',
-          },
-        },
-      };
-    } else if (path.endsWith('/identity/mfa/verify') && method == 'POST') {
-      data = {
-        'session': {
-          'accessToken': 'demo-access-token',
-          'tokenType': 'Bearer',
-          'user': {'id': 'demo-employee-001', 'displayName': 'Alex Morgan'},
-        },
+        'accessToken': 'demo-access-token',
+        'refreshToken': 'demo-refresh-token',
+        'accessTokenExpiresAt': DateTime.now().add(const Duration(minutes: 15)).toIso8601String(),
+        'refreshTokenExpiresAt': DateTime.now().add(const Duration(days: 30)).toIso8601String(),
       };
     } else if (path.endsWith('/identity/me/navigation')) {
       data = {
