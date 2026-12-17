@@ -12,6 +12,7 @@ class VisitsPage extends StatelessWidget {
       ApiTabSpec(label: 'Lifecycle', title: 'Visit lifecycle', subtitle: 'Visit progress and lifecycle events.', endpoint: '/visits/lifecycle', icon: Icons.timeline, emptyMessage: 'No lifecycle events are available.'),
       ApiTabSpec(label: 'Evidence', title: 'Visit evidence', subtitle: 'Evidence linked to your permitted visit records.', endpoint: '/visits/evidence', icon: Icons.fact_check_outlined, emptyMessage: 'No visit evidence is available.'),
       ApiTabSpec(label: 'Challenges', title: 'Verification challenges', subtitle: 'Active QR and OTP verification challenges.', endpoint: '/verification/challenges', icon: Icons.qr_code_2, emptyMessage: 'No active verification challenges.'),
+      ApiTabSpec(label: 'Customer QR', title: 'Customer QR codes', subtitle: 'Customer QR records available to your permitted scope.', endpoint: '/customers/qr-codes', icon: Icons.qr_code, emptyMessage: 'No customer QR codes are available.'),
     ],
   );
 }
