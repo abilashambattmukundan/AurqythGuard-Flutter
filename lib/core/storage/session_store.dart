@@ -27,8 +27,10 @@ class SessionStore {
     if (token.isEmpty || refreshToken.isEmpty) {
       throw ArgumentError('Both access and refresh tokens are required.');
     }
-    await _storage.write(key: 'access_token', value: token);
+    // Persist the rotated refresh token first so a process interruption cannot
+    // leave the client holding only the now-revoked previous refresh token.
     await _storage.write(key: 'refresh_token', value: refreshToken);
+    await _storage.write(key: 'access_token', value: token);
   }
 
   Future<Map<String, dynamic>?> readProfile() async {
