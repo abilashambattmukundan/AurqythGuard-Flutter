@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 class DemoApiInterceptor extends Interceptor {
   String? _checkInAt;
   String? _checkOutAt;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final path = options.path;
@@ -36,6 +37,17 @@ class DemoApiInterceptor extends Interceptor {
           'user': {'id': 'demo-employee-001', 'displayName': 'Alex Morgan'},
         },
       };
+    } else if (path.endsWith('/identity/me/navigation')) {
+      data = {
+        'items': [
+          {'id': 'overview'}, {'id': 'attendance'}, {'id': 'customers-visits'},
+          {'id': 'tasks'}, {'id': 'expenses'}, {'id': 'privacy'},
+          {'id': 'leave'}, {'id': 'daily-reports'}, {'id': 'notifications'},
+          {'id': 'my-requests'}, {'id': 'my-payslips'}, {'id': 'my-documents'},
+          {'id': 'tickets'}, {'id': 'routes'}, {'id': 'activity'},
+          {'id': 'employee-onboarding'}, {'id': 'schedules'},
+        ],
+      };
     } else if (path.endsWith('/identity/me')) {
       data = {
         'id': 'demo-employee-001',
@@ -61,29 +73,27 @@ class DemoApiInterceptor extends Interceptor {
       };
     } else if (path.endsWith('/attendance/me')) {
       data = {
-        'status': 'Not checked in',
-        'checkInAt': null,
-        'checkOutAt': null,
+        'status': _checkOutAt != null
+            ? 'Checked out'
+            : (_checkInAt != null ? 'Checked in' : 'Not checked in'),
+        'checkInAt': _checkInAt,
+        'checkOutAt': _checkOutAt,
         'source': 'local-demo',
       };
+    } else if (path.endsWith('/attendance/check-in') && method == 'POST') {
+      _checkInAt = DateTime.now().toIso8601String();
+      data = {'success': true, 'status': 'checked-in', 'source': 'local-demo'};
+    } else if (path.endsWith('/attendance/check-out') && method == 'POST') {
+      _checkOutAt = DateTime.now().toIso8601String();
+      data = {'success': true, 'status': 'checked-out', 'source': 'local-demo'};
     } else if (path.endsWith('/hr/office-location/employee')) {
       data = {'officeName': 'Central Operations', 'name': 'Central Operations'};
-    } else if (path.endsWith('/identity/me/navigation')) {
-      data = {
-        'items': [
-          {'id': 'overview'}, {'id': 'attendance'}, {'id': 'customers-visits'},
-          {'id': 'tasks'}, {'id': 'expenses'}, {'id': 'privacy'},
-          {'id': 'leave'}, {'id': 'daily-reports'}, {'id': 'notifications'},
-          {'id': 'my-requests'}, {'id': 'my-payslips'}, {'id': 'my-documents'},
-          {'id': 'tickets'}, {'id': 'routes'}, {'id': 'activity'},\n          {'id': 'employee-onboarding'}, {'id': 'schedules'},
-        ],
-      };
     } else if (method == 'GET') {
       data = {'items': _itemsFor(path), 'source': 'local-demo'};
     } else {
       data = {
         'success': true,
-        'id': 'demo-' + DateTime.now().microsecondsSinceEpoch.toString(),
+        'id': 'demo-${DateTime.now().microsecondsSinceEpoch}',
         'status': 'accepted',
         'source': 'local-demo',
         'message': 'Action recorded in the local demonstration session.',
