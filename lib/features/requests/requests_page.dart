@@ -38,6 +38,8 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
           'proof': await MultipartFile.fromFile(_proof!.path!, filename: _proof!.name),
         });
         await dio.post('/hr/requests/me', data: form);
+      } else if (_type == 'permission') {
+        await dio.post('/hr/requests/me', data: {'type': _type, 'reason': _reason.text.trim(), 'startTime': _startTime.text, 'endTime': _endTime.text});
       } else {
         await dio.post('/hr/requests/me', data: {'type': _type, 'reason': _reason.text.trim(), 'fromDate': _from.text, 'toDate': _to.text});
       }
