@@ -9,8 +9,8 @@ class AsyncStateView extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.cyan));
-    if (error != null) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(
+    if (loading) {\n      return const Center(child: CircularProgressIndicator(color: AppColors.cyan));\n    }
+    if (error != null) {\n      return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(
       mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.cloud_off_outlined, size: 34, color: AppColors.muted),
         const SizedBox(height: 12), const Text('Could not load this information', style: TextStyle(fontWeight: FontWeight.w700)),
