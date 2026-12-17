@@ -11,7 +11,7 @@ class EmployeeWorkspacePage extends ConsumerStatefulWidget{
 }
 class _EmployeeWorkspacePageState extends ConsumerState<EmployeeWorkspacePage>{
  final _title=TextEditingController(),_description=TextEditingController(),_details=TextEditingController();
- late Future<List<Map<String,dynamic>>> _future;bool _sending=false;
+ late Future<List<Map<String,dynamic>>> _future;bool _sending=false;final Set<String> _busy={};
  @override void initState(){super.initState();_future=_load();}
  Future<List<Map<String,dynamic>>> _load()=>ref.read(apiRepositoryProvider).list('/mobile/${widget.category}');
  Future<void> _create() async{
@@ -26,7 +26,7 @@ class _EmployeeWorkspacePageState extends ConsumerState<EmployeeWorkspacePage>{
   }catch(e){_message('Submission failed: $e');}
   finally{if(mounted)setState(()=>_sending=false);}
  }
- void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
+ Future<void> _transition(Map<String,dynamic> item,String status) async{\n  final id=fieldValue(item,['id'],fallback:'');if(id.isEmpty||id=='—')return;\n  setState(()=>_busy.add(id));\n  try{await ref.read(apiRepositoryProvider).dio.patch('/mobile/${widget.category}/$id',data:{'status':status});setState(()=>_future=_load());}\n  catch(e){_message('Workflow update failed: $e');}\n  finally{if(mounted)setState(()=>_busy.remove(id));}\n }\n void _message(String v){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
  @override void dispose(){_title.dispose();_description.dispose();_details.dispose();super.dispose();}
  @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(16),children:[
   SectionTitle(widget.title,subtitle:widget.subtitle),const SizedBox(height:14),
@@ -44,7 +44,7 @@ class _EmployeeWorkspacePageState extends ConsumerState<EmployeeWorkspacePage>{
    return Column(children:s.data!.map((r)=>Padding(padding:const EdgeInsets.only(bottom:8),child:GlassCard(child:ListTile(
     contentPadding:EdgeInsets.zero,leading:const Icon(Icons.assignment_outlined,color:AppColors.cyan),
     title:Text(fieldValue(r,['title'])),subtitle:Text(fieldValue(r,['description'])),
-    trailing:Text(fieldValue(r,['status']),style:const TextStyle(color:AppColors.cyan,fontSize:10)),
+    trailing:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.end,children:[Text(fieldValue(r,['status']),style:const TextStyle(color:AppColors.cyan,fontSize:10)),const SizedBox(height:4),if(fieldValue(r,['status']).toLowerCase()=='assigned')TextButton(onPressed:_busy.contains(fieldValue(r,['id']))?null:()=>_transition(r,'Acknowledged'),child:const Text('Accept')),if(['submitted','acknowledged'].contains(fieldValue(r,['status']).toLowerCase()))TextButton(onPressed:_busy.contains(fieldValue(r,['id']))?null:()=>_transition(r,'InProgress'),child:const Text('Start')),if(fieldValue(r,['status']).toLowerCase()=='inprogress')TextButton(onPressed:_busy.contains(fieldValue(r,['id']))?null:()=>_transition(r,'Completed'),child:const Text('Complete'))]),
    )))).toList());
   }),
  ]);
