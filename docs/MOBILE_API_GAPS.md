@@ -7,16 +7,16 @@ This file is aligned with the employee API additions on the backend branch `feat
 - Attendance: GET /attendance/me; POST /attendance/events and /attendance/sync; POST /attendance/qr-redeem; GET/POST /attendance/corrections/me and /attendance/corrections; GET /attendance/exceptions/me.
 - Leave: GET /leave/me; POST /leave.
 - Tasks: GET /tasks/me; PATCH /tasks/{taskId}/status with Assigned -> Accepted -> InProgress -> Completed.
-- Visits: GET /visits/me; PATCH /visits/{visitId}; POST /visits/me/{visitId}/evidence; GET /visits/me/{visitId}/evidence/{evidenceId}.
+- Visits: GET /visits/me; PATCH /visits/{visitId}; POST /visits/me/{visitId}/location; POST /visits/me/{visitId}/evidence; GET /visits/me/{visitId}/evidence/{evidenceId}.
 - CRM: GET /crm/leads/me; POST /crm/leads/{leadId}/follow-ups/me.
 - Customer contact verification: POST /customer-verifications/challenges; POST /customer-verifications/{id}/verify. Email possession only; five-minute expiry and five attempts.
 - Employee workspace records: GET/POST /mobile/{category}; PATCH /mobile/{category}/{id}. Supported categories include route-plans, territory-assignments, campaigns, support-tickets, onboarding, daily-reports, activity, customer-discovery and reimbursement-notes.
 - Requests: GET/POST /requests/me.
 - Schedule: GET /schedules/me; includes weekly schedule and published schedule exceptions.
-- Expenses/reimbursements: GET/POST /expenses; GET /expenses/me; GET /reimbursements/me.
+- Expenses/reimbursements: GET/POST /expenses; GET /expenses/me; GET /reimbursements/me; POST/GET /expenses/me/{expenseId}/evidence/{evidenceId}.
 - Payroll: GET /payroll/me; GET /payroll/me/{payrollId}/pdf. PDF is a summary of published record values, not a statutory payroll calculation engine.
 - Documents: GET /documents/me; GET /documents/{documentId}; POST /documents/me/{documentId}/acknowledge. Acknowledgement is bound to file SHA-256, not a certificate-backed digital signature.
-- Notifications: GET /mobile/notifications; PATCH /mobile/notifications/{id} to acknowledge. Manager publishing: POST /notifications (employee.manage), delivery via configured webhook.
+- Notifications: GET /mobile/notifications; PATCH /mobile/notifications/{id} to acknowledge. Manager publishing: POST /notifications (employee.manage), delivery via configured webhook. Push token: POST/GET/DELETE /devices/push-token*.
 - Privacy: GET/PUT /privacy/me.
 
 - Push token: POST /devices/push-token; GET /devices/push-token/me; DELETE /devices/push-token/me/{deviceId}. Tokens are encrypted with ASP.NET Data Protection and never returned to the mobile client.
