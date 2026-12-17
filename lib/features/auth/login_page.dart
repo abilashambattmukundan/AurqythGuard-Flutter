@@ -105,10 +105,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                 : Text(_challengeId == null ? 'Sign in securely' : 'Verify and continue')),
               const SizedBox(height: 16),
-              const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.verified_user_outlined, size: 15, color: AppColors.green),
-                SizedBox(width: 7), Text('Protected sign-in · Organisation-managed access', style: TextStyle(fontSize: 10, color: AppColors.muted)),
-              ]),
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.verified_user_outlined, size: 15, color: AppColors.green),
+                  SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      'Protected sign-in · Organisation-managed access',
+                      textAlign: TextAlign.center,
+                      softWrap: true,
+                      style: TextStyle(fontSize: 10, color: AppColors.muted),
+                    ),
+                  ),
+                ],
+              ),
             ])),
             const SizedBox(height: 24),
             const Center(child: Text('© AurqythGuard · Secure field operations', style: TextStyle(color: AppColors.muted, fontSize: 10))),
