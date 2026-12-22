@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:encrypt/encrypt.dart' as crypto;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -31,7 +31,7 @@ class AttendanceOutbox {
 
   Future<T> _exclusive<T>(Future<T> Function() operation) async {
     final previous = _tail;
-    var release = CompleterRelease();
+    final release = Completer<void>();
     _tail = release.future;
     await previous;
     try {
@@ -209,12 +209,3 @@ class AttendanceOutbox {
 
 /// Small completion primitive used to serialize operations without depending
 /// on process-local queue state for persistence correctness.
-class CompleterRelease {
-  final _completer = Completer<void>();
-
-  Future<void> get future => _completer.future;
-
-  void complete() {
-    if (!_completer.isCompleted) _completer.complete();
-  }
-}
