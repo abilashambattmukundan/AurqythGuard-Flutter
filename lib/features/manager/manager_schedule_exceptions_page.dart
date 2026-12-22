@@ -233,10 +233,12 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
         future: _employeesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const GlassCard(child: Center(child: CircularProgressIndicator()));
-          if (snapshot.hasError) return GlassCard(child: Column(children: [
+          if (snapshot.hasError) {
+            return GlassCard(child: Column(children: [
             Text('Employee directory unavailable: ${snapshot.error}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             TextButton(onPressed: () => setState(() => _employeesFuture = _employees()), child: const Text('Retry')),
           ]));
+          }
           final employees = (snapshot.data ?? []).where((e) => fieldValue(e, ['status'], fallback: 'Active').toLowerCase() == 'active').toList();
           final selectedId = employees.any((e) => fieldValue(e, ['id'], fallback: '') == _employeeId)
               ? _employeeId
@@ -251,7 +253,7 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
             const SizedBox(height: 8),
             if (employees.isEmpty) const Text('No active employees are available in your branch scope.')
             else DropdownButtonFormField<String>(
-              value: selectedId,
+              initialValue: selectedId,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Employee'),
               items: employees.map((e) {
@@ -276,7 +278,7 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _type,
+              initialValue: _type,
               decoration: const InputDecoration(labelText: 'Exception type'),
               items: _types.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
               onChanged: (value) { if (value != null) setState(() => _type = value); },
@@ -310,10 +312,12 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
         future: _exceptionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()));
-          if (snapshot.hasError) return GlassCard(child: Column(children: [
+          if (snapshot.hasError) {
+            return GlassCard(child: Column(children: [
             Text('Exceptions unavailable: ${snapshot.error}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             TextButton(onPressed: () => setState(() => _exceptionsFuture = _exceptions()), child: const Text('Retry')),
           ]));
+          }
           final rows = snapshot.data ?? [];
           if (rows.isEmpty) return const GlassCard(child: Text('No schedule exceptions found in your permitted branches.'));
           return Column(children: rows.map((row) => Padding(
