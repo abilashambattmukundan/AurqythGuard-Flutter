@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:encrypt/encrypt.dart' as crypto;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
-import 'package:pointycastle/export.dart' as pc;
+import 'attendance_payload_cipher.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Crash-safe, ordered attendance queue.
@@ -102,61 +102,27 @@ class AttendanceOutbox {
   }
 
   Future<String> _encryptPayload(Map<String, dynamic> payload) async {
-    final key = await _authenticatedEncryptionKey();
-    final nonce = crypto.IV.fromSecureRandom(12).bytes;
-    final cipher = pc.GCMBlockCipher(pc.AESEngine())
-      ..init(true, pc.AEADParameters(
-        pc.KeyParameter(key),
-        128,
-        nonce,
-        Uint8List(0),
-      ));
-    final encryptedAndTag = cipher.process(
-      Uint8List.fromList(utf8.encode(jsonEncode(payload))),
-    );
-    return jsonEncode({
-      'version': 2,
-      'algorithm': 'A256GCM',
-      'nonce': base64Encode(nonce),
-      'ciphertextAndTag': base64Encode(encryptedAndTag),
-    });
+    return AttendancePayloadCipher(await _authenticatedEncryptionKey()).encrypt(payload);
   }
 
   Future<Map<String, dynamic>> _decryptPayload(String value) async {
     final envelope = jsonDecode(value) as Map<String, dynamic>;
-    final version = envelope['version'];
-    late final String plaintext;
-    if (version == 2 && envelope['algorithm'] == 'A256GCM') {
-      final nonce = base64Decode(envelope['nonce'] as String);
-      final ciphertextAndTag = base64Decode(envelope['ciphertextAndTag'] as String);
-      if (nonce.length != 12 || ciphertextAndTag.length < 16) {
-        throw const FormatException('Attendance payload envelope is invalid.');
-      }
-      final cipher = pc.GCMBlockCipher(pc.AESEngine())
-        ..init(false, pc.AEADParameters(
-          pc.KeyParameter(await _authenticatedEncryptionKey()),
-          128,
-          nonce,
-          Uint8List(0),
-        ));
-      // GCM authentication is verified by PointyCastle during process().
-      plaintext = utf8.decode(cipher.process(ciphertextAndTag));
-    } else {
-      // Read the previous AES-CBC envelope so existing offline events survive
-      // the application upgrade. All newly enqueued events use AES-GCM.
-      final iv = crypto.IV.fromBase64(envelope['iv'] as String);
-      final encrypted = crypto.Encrypted.fromBase64(
-        envelope['ciphertext'] as String,
-      );
-      final encrypter = crypto.Encrypter(
-        crypto.AES(
-          await _legacyEncryptionKey(),
-          mode: crypto.AESMode.cbc,
-          padding: 'PKCS7',
-        ),
-      );
-      plaintext = encrypter.decrypt(encrypted, iv: iv);
+    if (envelope['version'] == 2 && envelope['algorithm'] == 'A256GCM') {
+      return AttendancePayloadCipher(await _authenticatedEncryptionKey()).decrypt(value);
     }
+
+    // Read the previous AES-CBC envelope so existing offline events survive
+    // the application upgrade. All newly enqueued events use AES-GCM.
+    final iv = crypto.IV.fromBase64(envelope['iv'] as String);
+    final encrypted = crypto.Encrypted.fromBase64(envelope['ciphertext'] as String);
+    final encrypter = crypto.Encrypter(
+      crypto.AES(
+        await _legacyEncryptionKey(),
+        mode: crypto.AESMode.cbc,
+        padding: 'PKCS7',
+      ),
+    );
+    final plaintext = encrypter.decrypt(encrypted, iv: iv);
     final decoded = jsonDecode(plaintext);
     if (decoded is! Map) {
       throw const FormatException('Attendance payload must be an object.');
