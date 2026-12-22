@@ -27,6 +27,8 @@ This document records the contract boundary for the native employee, manager and
 | Employee requests | `GET/POST /api/v1/requests/me` | Submit and track requests | Employee-scoped |
 | Manager request inbox | `GET /api/v1/requests` | Review employee requests | Requires `request.manage`; page/pageSize |
 | Manager decision | `POST /api/v1/requests/{requestId}/resolve` | Approve/reject with note | Requires `request.manage`; one-time resolution |
+| Attendance correction review | `GET/POST /api/v1/attendance/corrections`, `/attendance/corrections/{correctionId}/review` | Review submitted correction with decision note | Requires `attendance.review`; branch-scoped; request body `{ approve, note }` |
+| Leave review | `GET/POST /api/v1/leave`, `/leave/{leaveId}/review` | Review submitted leave with decision note | Requires `leave.review`; branch-scoped; request body `{ approve, note }`; only `Submitted` can be reviewed |
 | Publish employee notification | `POST /api/v1/notifications` | Manager communication | Requires `employee.manage` |
 | Customer email challenge | `POST /api/v1/customer-verifications/challenges` | Email possession challenge | Rate limited; not legal identity verification |
 | Customer email verify | `POST /api/v1/customer-verifications/{id}/verify` | Complete email challenge | Rate limited |
@@ -37,7 +39,7 @@ This document records the contract boundary for the native employee, manager and
 
 ## Contract gaps and follow-up
 1. **Navigation contract:** backend has no dedicated employee navigation/permission manifest. A hard-coded module list is not authorization. Add a versioned server-derived capability response before relying on role-specific navigation.
-2. **Manager role context:** request approval routes are permission-gated, but manager dashboards need explicit branch scope and employee display metadata. Never infer access from local role labels.
+2. **Manager role context:** request, attendance-correction and leave review routes are permission-gated and branch-scoped by backend. The mobile UI exposes review actions but cannot grant access; schedule editing/approval and branch-scoped operational summaries remain open.
 3. **Attendance offline replay:** in-process queue mutations are now serialized and duplicate idempotency keys are ignored. Multi-process coordination, crash-safe replay and PostgreSQL idempotency still require integration tests; secure storage is not a transactional database.
 4. **Evidence lifecycle:** upload success/failure, malware scan state, retention, object storage and retry/reconciliation need explicit states. Do not claim evidence is attached when upload failed.
 5. **Visit command contract:** verify allowed transition names and state machine from backend implementation before sending actions.
@@ -49,7 +51,7 @@ This document records the contract boundary for the native employee, manager and
 ## Staged mobile scope
 - **Stage 0 — Contract and security:** endpoint inventory, production-safe configuration, auth refresh/revocation, permission-derived navigation and read-only CI permissions.
 - **Stage 1 — Employee foundation:** attendance/offline replay, schedules, leave, expenses/evidence, visits and employee requests.
-- **Stage 2 — Manager operations:** request approvals, employee work assignment/transitions, attendance exception review, leave/schedule approvals and scoped operational summaries.
+- **Stage 2 — Manager operations:** request approvals plus attendance-correction and leave review queues are now wired to backend contracts. Employee work assignment/transitions, schedule management/approval and branch-scoped operational summaries remain open.
 - **Stage 3 — Field operations:** CRM lead follow-up, visit evidence, route execution, location evidence and offline recovery.
 - **Stage 4 — Workforce insights:** role-tailored dashboards and reports, with export only where supported by backend.
 - **Stage 5 — Release hardening:** Android/iOS builds, permission audit, API contract tests, PostgreSQL integration and provider acceptance tests.
