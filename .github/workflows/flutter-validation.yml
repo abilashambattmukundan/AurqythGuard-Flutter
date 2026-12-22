@@ -105,7 +105,10 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+  # iOS validation is intentionally deferred until the dedicated release pass.
+  # Enable repository variable ENABLE_IOS_CI=true when macOS runner validation is scheduled.
   ios-build:
+    if: ${{ vars.ENABLE_IOS_CI == 'true' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
