@@ -11,7 +11,7 @@ class ManagerWorkforcePage extends StatelessWidget {
   const ManagerWorkforcePage({super.key});
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
+  Widget build(BuildContext context) => const DefaultTabController(
     length: 2,
     child: Column(children: [
       const Padding(
@@ -19,8 +19,8 @@ class ManagerWorkforcePage extends StatelessWidget {
         child: SectionTitle('Workforce review', subtitle: 'Attendance corrections and employee leave requests.'),
       ),
       const SizedBox(height: 10),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
         child: TabBar(
           tabs: const [
             Tab(text: 'Attendance'),
