@@ -29,7 +29,7 @@ This document records the contract boundary for the native employee, manager and
 | Manager decision | `POST /api/v1/requests/{requestId}/resolve` | Approve/reject with note | Requires `request.manage`; one-time resolution |
 | Manager assignment queue | `GET /api/v1/mobile/admin/{category}?employeeId={id}` | View selected employee's assigned workflows | Requires `request.manage`; branch-scoped after backend scope closure |
 | Manager assignment create | `POST /api/v1/mobile/admin` | Assign category/title/description/payload to an active employee | Requires `request.manage`; backend validates target employee branch access |
-| Manager assignment transition | `PATCH /api/v1/mobile/admin/{category}/{id}` | Move assigned work through supported statuses | Requires `request.manage`; backend validates item branch access and transition rules |
+| Manager assignment transition | `PATCH /api/v1/mobile/admin/{category}/{id}` | Move assigned work through supported statuses | Requires `request.manage`; backend validates item branch access and transition rules |\n| Manager schedule overview | `GET /api/v1/schedules` | Read weekly schedules across permitted branches | Requires `schedule.manage`; backend resolves branch scope |\n| Manager schedule creation | `POST /api/v1/schedules` | Create a weekly schedule for an active employee | Requires `schedule.manage`; backend validates employee, branch, timezone and branch access |
 | Attendance correction review | `GET/POST /api/v1/attendance/corrections`, `/attendance/corrections/{correctionId}/review` | Review submitted correction with decision note | Requires `attendance.review`; branch-scoped; request body `{ approve, note }` |
 | Leave review | `GET/POST /api/v1/leave`, `/leave/{leaveId}/review` | Review submitted leave with decision note | Requires `leave.review`; branch-scoped; request body `{ approve, note }`; only `Submitted` can be reviewed |
 | Publish employee notification | `POST /api/v1/notifications` | Manager communication | Requires `employee.manage` |
@@ -54,7 +54,7 @@ This document records the contract boundary for the native employee, manager and
 ## Staged mobile scope
 - **Stage 0 — Contract and security:** endpoint inventory, production-safe configuration, auth refresh/revocation, permission-derived navigation and read-only CI permissions.
 - **Stage 1 — Employee foundation:** attendance/offline replay, schedules, leave, expenses/evidence, visits and employee requests.
-- **Stage 2 — Manager operations:** request approvals, attendance-correction and leave review queues, plus employee work assignment/status transitions, are wired to backend contracts. Schedule management/approval and branch-scoped operational summaries remain open.
+- **Stage 2 — Manager operations:** request approvals, attendance-correction and leave review queues, plus employee work assignment/status transitions, are wired to backend contracts. Schedule exception review/edit/delete and branch-scoped operational summaries remain open.
 - **Stage 3 — Field operations:** CRM lead follow-up, visit evidence, route execution, location evidence and offline recovery.
 - **Stage 4 — Workforce insights:** role-tailored dashboards and reports, with export only where supported by backend.
 - **Stage 5 — Release hardening:** Android/iOS builds, permission audit, API contract tests, PostgreSQL integration and provider acceptance tests.
