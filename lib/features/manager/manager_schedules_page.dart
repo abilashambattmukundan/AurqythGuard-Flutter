@@ -45,7 +45,14 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
-  Map<String, dynamic>? _byId(List<Map<String, dynamic>> rows, String id) {\n    for (final row in rows) {\n      if (fieldValue(row, ['id'], fallback: '') == id) return row;\n    }\n    return null;\n  }\n\n  String _time(String value) {
+  Map<String, dynamic>? _byId(List<Map<String, dynamic>> rows, String id) {
+    for (final row in rows) {
+      if (fieldValue(row, ['id'], fallback: '') == id) return row;
+    }
+    return null;
+  }
+
+  String _time(String value) {
     final match = RegExp(r'^([0-2][0-9]):([0-5][0-9])$').firstMatch(value.trim());
     if (match == null || int.parse(match.group(1)!) > 23) {
       throw const FormatException('Use 24-hour HH:mm time, for example 09:00.');
