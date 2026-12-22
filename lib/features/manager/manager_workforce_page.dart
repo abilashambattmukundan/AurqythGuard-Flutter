@@ -14,15 +14,15 @@ class ManagerWorkforcePage extends StatelessWidget {
   Widget build(BuildContext context) => const DefaultTabController(
     length: 2,
     child: Column(children: [
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: SectionTitle('Workforce review', subtitle: 'Attendance corrections and employee leave requests.'),
       ),
-      const SizedBox(height: 10),
-      const Padding(
+      SizedBox(height: 10),
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: TabBar(
-          tabs: const [
+          tabs: [
             Tab(text: 'Attendance'),
             Tab(text: 'Leave'),
           ],
@@ -31,7 +31,7 @@ class ManagerWorkforcePage extends StatelessWidget {
           indicatorColor: AppColors.cyan,
         ),
       ),
-      const Expanded(child: TabBarView(children: [
+      Expanded(child: TabBarView(children: [
         _ManagerReviewQueue(
           endpoint: '/attendance/corrections',
           title: 'Attendance corrections',
