@@ -42,7 +42,7 @@ This document records the contract boundary for the native employee, manager and
 
 ## Contract gaps and follow-up
 1. **Navigation contract:** backend has no dedicated employee navigation/permission manifest. A hard-coded module list is not authorization. Add a versioned server-derived capability response before relying on role-specific navigation.
-2. **Manager role context:** request, attendance-correction, leave review and mobile-admin assignment routes are permission-gated. Mobile-admin list/create/transition now resolve branch scope on the backend. Schedule editing/approval and branch-scoped operational summaries remain open.
+2. **Manager role context:** request, attendance-correction, leave review and mobile-admin assignment routes are permission-gated. Mobile-admin list/create/transition branch isolation is proposed in backend PR #56 and must merge before the Flutter assignment UI is released. Schedule editing/approval and branch-scoped operational summaries remain open.
 3. **Attendance offline replay:** in-process queue mutations are now serialized and duplicate idempotency keys are ignored. Multi-process coordination, crash-safe replay and PostgreSQL idempotency still require integration tests; secure storage is not a transactional database.
 4. **Evidence lifecycle:** upload success/failure, malware scan state, retention, object storage and retry/reconciliation need explicit states. Do not claim evidence is attached when upload failed.
 5. **Visit command contract:** verify allowed transition names and state machine from backend implementation before sending actions.
