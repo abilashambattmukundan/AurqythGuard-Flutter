@@ -38,7 +38,7 @@ This document records the contract boundary for the native employee, manager and
 ## Contract gaps and follow-up
 1. **Navigation contract:** backend has no dedicated employee navigation/permission manifest. A hard-coded module list is not authorization. Add a versioned server-derived capability response before relying on role-specific navigation.
 2. **Manager role context:** request approval routes are permission-gated, but manager dashboards need explicit branch scope and employee display metadata. Never infer access from local role labels.
-3. **Attendance offline replay:** verify atomic idempotency and concurrent replay against PostgreSQL integration tests. A secure-storage JSON list alone is not a transactional queue.
+3. **Attendance offline replay:** in-process queue mutations are now serialized and duplicate idempotency keys are ignored. Multi-process coordination, crash-safe replay and PostgreSQL idempotency still require integration tests; secure storage is not a transactional database.
 4. **Evidence lifecycle:** upload success/failure, malware scan state, retention, object storage and retry/reconciliation need explicit states. Do not claim evidence is attached when upload failed.
 5. **Visit command contract:** verify allowed transition names and state machine from backend implementation before sending actions.
 6. **CRM:** employee lead and follow-up APIs are not a full customer/campaign administration contract.
