@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:encrypt/encrypt.dart' as crypto;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
+import 'package:pointycastle/export.dart' as pc;
 import 'package:sqflite/sqflite.dart';
 
 /// Crash-safe, ordered attendance queue.
 ///
 /// SQLite transactions make enqueue and acknowledgement atomic across app
-/// isolates/processes. Payloads are AES-256-CBC encrypted before persistence;
-/// the encryption key is held in platform secure storage. The server must
+/// isolates/processes. New payloads use AES-256-GCM authenticated encryption;
+/// the encryption key is held in platform secure storage. Legacy CBC payloads
+/// remain readable for upgrade compatibility. The server must
 /// enforce idempotency because a process can terminate after a successful
 /// HTTP response but before the local acknowledgement commits.
 class AttendanceOutbox {
@@ -23,7 +26,8 @@ class AttendanceOutbox {
   final String? _databasePath;
 
   static const _databaseName = 'aurqythguard_attendance_outbox.db';
-  static const _keyName = 'attendance_outbox_aes256_key_v1';
+  static const _legacyKeyName = 'attendance_outbox_aes256_key_v1';
+  static const _authenticatedKeyName = 'attendance_outbox_aes256_gcm_key_v2';
   static const _table = 'attendance_events';
 
   Database? _database;
@@ -71,44 +75,89 @@ class AttendanceOutbox {
     return _database!;
   }
 
-  Future<crypto.Key> _encryptionKey() async {
-    var encoded = await storage.read(key: _keyName);
+  Future<crypto.Key> _legacyEncryptionKey() async {
+    final encoded = await storage.read(key: _legacyKeyName);
     if (encoded == null || encoded.isEmpty) {
-      final key = crypto.Key.fromSecureRandom(32);
-      encoded = key.base64;
-      await storage.write(key: _keyName, value: encoded);
+      throw StateError('Legacy attendance outbox key is unavailable.');
     }
     final key = crypto.Key.fromBase64(encoded);
     if (key.bytes.length != 32) {
-      throw StateError('Attendance outbox encryption key is invalid.');
+      throw StateError('Legacy attendance outbox encryption key is invalid.');
     }
     return key;
   }
 
+  Future<Uint8List> _authenticatedEncryptionKey() async {
+    var encoded = await storage.read(key: _authenticatedKeyName);
+    if (encoded == null || encoded.isEmpty) {
+      final key = crypto.Key.fromSecureRandom(32);
+      encoded = key.base64;
+      await storage.write(key: _authenticatedKeyName, value: encoded);
+    }
+    final key = crypto.Key.fromBase64(encoded);
+    if (key.bytes.length != 32) {
+      throw StateError('Attendance outbox authenticated encryption key is invalid.');
+    }
+    return Uint8List.fromList(key.bytes);
+  }
+
   Future<String> _encryptPayload(Map<String, dynamic> payload) async {
-    final key = await _encryptionKey();
-    final iv = crypto.IV.fromSecureRandom(16);
-    final encrypter = crypto.Encrypter(
-      crypto.AES(key, mode: crypto.AESMode.cbc, padding: 'PKCS7'),
+    final key = await _authenticatedEncryptionKey();
+    final nonce = crypto.IV.fromSecureRandom(12).bytes;
+    final cipher = pc.GCMBlockCipher(pc.AESEngine())
+      ..init(true, pc.AEADParameters(
+        pc.KeyParameter(key),
+        128,
+        nonce,
+        Uint8List(0),
+      ));
+    final encryptedAndTag = cipher.process(
+      Uint8List.fromList(utf8.encode(jsonEncode(payload))),
     );
-    final encrypted = encrypter.encrypt(jsonEncode(payload), iv: iv);
-    return jsonEncode({'iv': iv.base64, 'ciphertext': encrypted.base64});
+    return jsonEncode({
+      'version': 2,
+      'algorithm': 'A256GCM',
+      'nonce': base64Encode(nonce),
+      'ciphertextAndTag': base64Encode(encryptedAndTag),
+    });
   }
 
   Future<Map<String, dynamic>> _decryptPayload(String value) async {
     final envelope = jsonDecode(value) as Map<String, dynamic>;
-    final iv = crypto.IV.fromBase64(envelope['iv'] as String);
-    final encrypted = crypto.Encrypted.fromBase64(
-      envelope['ciphertext'] as String,
-    );
-    final encrypter = crypto.Encrypter(
-      crypto.AES(
-        await _encryptionKey(),
-        mode: crypto.AESMode.cbc,
-        padding: 'PKCS7',
-      ),
-    );
-    final decoded = jsonDecode(encrypter.decrypt(encrypted, iv: iv));
+    final version = envelope['version'];
+    late final String plaintext;
+    if (version == 2 && envelope['algorithm'] == 'A256GCM') {
+      final nonce = base64Decode(envelope['nonce'] as String);
+      final ciphertextAndTag = base64Decode(envelope['ciphertextAndTag'] as String);
+      if (nonce.length != 12 || ciphertextAndTag.length < 16) {
+        throw const FormatException('Attendance payload envelope is invalid.');
+      }
+      final cipher = pc.GCMBlockCipher(pc.AESEngine())
+        ..init(false, pc.AEADParameters(
+          pc.KeyParameter(await _authenticatedEncryptionKey()),
+          128,
+          nonce,
+          Uint8List(0),
+        ));
+      // GCM authentication is verified by PointyCastle during process().
+      plaintext = utf8.decode(cipher.process(ciphertextAndTag));
+    } else {
+      // Read the previous AES-CBC envelope so existing offline events survive
+      // the application upgrade. All newly enqueued events use AES-GCM.
+      final iv = crypto.IV.fromBase64(envelope['iv'] as String);
+      final encrypted = crypto.Encrypted.fromBase64(
+        envelope['ciphertext'] as String,
+      );
+      final encrypter = crypto.Encrypter(
+        crypto.AES(
+          await _legacyEncryptionKey(),
+          mode: crypto.AESMode.cbc,
+          padding: 'PKCS7',
+        ),
+      );
+      plaintext = encrypter.decrypt(encrypted, iv: iv);
+    }
+    final decoded = jsonDecode(plaintext);
     if (decoded is! Map) {
       throw const FormatException('Attendance payload must be an object.');
     }
