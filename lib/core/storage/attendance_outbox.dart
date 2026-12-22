@@ -10,12 +10,12 @@ import 'package:sqflite/sqflite.dart';
 
 /// Crash-safe, ordered attendance queue.
 ///
-/// SQLite transactions make enqueue and acknowledgement atomic across app
-/// isolates/processes. New payloads use AES-256-GCM authenticated encryption;
-/// the encryption key is held in platform secure storage. Legacy CBC payloads
-/// remain readable for upgrade compatibility. The server must
-/// enforce idempotency because a process can terminate after a successful
-/// HTTP response but before the local acknowledgement commits.
+/// SQLite transactions make each enqueue and acknowledgement atomic.
+/// The in-instance queue serializes calls made through this object; concurrent
+/// app processes can still race to send the same head item, so the backend must
+/// enforce idempotency. New payloads use AES-256-GCM authenticated encryption;
+/// the key is held in platform secure storage. Legacy CBC payloads remain
+/// readable for upgrade compatibility.
 class AttendanceOutbox {
   AttendanceOutbox(
     this.storage, {
