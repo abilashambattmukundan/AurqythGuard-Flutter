@@ -1,6 +1,6 @@
 # Mobile API integration status
 
-This file is aligned with the employee API additions on the backend branch `feature/flutter-mobile-api-completion`. The Flutter feature branch must be validated against that backend branch; until both are merged/deployed together, new endpoints will not exist on backend main.
+Employee self-service API contracts are implemented in the backend repository. The manager branch-scope and schedule-exception lifecycle additions are currently in backend PR #56 (`feature/mobile-admin-branch-scope`). Validate Flutter against that PR head for those manager workflows; those additions are not available on backend `main` until PR #56 is merged and deployed.
 
 ## Integrated employee contracts
 - Session: POST /identity/login, /identity/refresh, /identity/logout; GET /identity/me.
