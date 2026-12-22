@@ -9,6 +9,7 @@ class MorePage extends ConsumerWidget {
   const MorePage({super.key});
   static const items = [
     ('Requests','/requests',Icons.calendar_month_outlined,'my-requests'),
+    ('Manager approvals','/manager-approvals',Icons.approval_outlined,'manager-approvals'),
     ('Payslips','/payslips',Icons.receipt_long_outlined,'my-payslips'),
     ('Documents','/documents',Icons.description_outlined,'my-documents'),
     ('Expenses','/expenses',Icons.payments_outlined,'expenses'),
