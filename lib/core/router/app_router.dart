@@ -21,6 +21,7 @@ import '../../features/onboarding/onboarding_page.dart';
 import '../../features/privacy/privacy_page.dart';
 import '../../features/schedules/schedules_page.dart';
 import '../../features/leave/leave_page.dart';
+import '../../features/manager/manager_approvals_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
   initialLocation: '/splash',
@@ -49,6 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/privacy', builder: (context, state) => const PrivacyPage()),
         GoRoute(path: '/schedules', builder: (context, state) => const SchedulesPage()),
         GoRoute(path: '/leave', builder: (context, state) => const LeavePage()),
+        GoRoute(path: '/manager-approvals', builder: (context, state) => const ManagerApprovalsPage()),
       ],
     ),
   ],
