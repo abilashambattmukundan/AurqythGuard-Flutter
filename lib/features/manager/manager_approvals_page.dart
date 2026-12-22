@@ -74,7 +74,7 @@ class _ManagerApprovalsPageState extends ConsumerState<ManagerApprovalsPage> {
             ...snapshot.data!.map((item) {
               final id = fieldValue(item, ['id'], fallback: '');
               final status = fieldValue(item, ['status', 'state'], fallback: 'Pending');
-              final pending = status.toLowerCase() == 'pending';
+              final pending = ['pending', 'submitted'].contains(status.toLowerCase());
               final busy = _busy.contains(id);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
