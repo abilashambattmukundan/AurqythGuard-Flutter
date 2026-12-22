@@ -149,10 +149,12 @@ class _ManagerAssignmentsPageState extends ConsumerState<ManagerAssignmentsPage>
               : fieldValue(employees.first, ['id'], fallback: '');
           if (_employeeId != selected) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted && _employeeId != selected) setState(() {
+              if (mounted && _employeeId != selected) {
+                setState(() {
                 _employeeId = selected;
                 _itemsFuture = _loadItems();
-              });
+                });
+              }
             });
           }
           return GlassCard(child: Column(
@@ -161,7 +163,7 @@ class _ManagerAssignmentsPageState extends ConsumerState<ManagerAssignmentsPage>
               const Text('Create assignment', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: selected.isEmpty ? null : selected,
+                initialValue: selected?.isEmpty == true ? null : selected,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Employee'),
                 items: employees.map((e) {
@@ -177,7 +179,7 @@ class _ManagerAssignmentsPageState extends ConsumerState<ManagerAssignmentsPage>
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _category,
+                initialValue: _category,
                 decoration: const InputDecoration(labelText: 'Assignment type'),
                 items: categories.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
                 onChanged: (value) => setState(() {
