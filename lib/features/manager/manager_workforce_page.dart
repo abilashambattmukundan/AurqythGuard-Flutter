@@ -40,7 +40,7 @@ class ManagerWorkforcePage extends StatelessWidget {
           detailKeys: ['reason'],
           dateKeys: ['proposedTime', 'submittedAt'],
           statusKeys: ['status'],
-          pendingStates: ['pending', 'pendingreview'],
+          pendingStates: ['submitted'],
         ),
         _ManagerReviewQueue(
           endpoint: '/leave',
@@ -50,7 +50,7 @@ class ManagerWorkforcePage extends StatelessWidget {
           detailKeys: ['leaveType', 'reason'],
           dateKeys: ['startDate', 'endDate'],
           statusKeys: ['status'],
-          pendingStates: ['pending'],
+          pendingStates: ['submitted'],
         ),
       ])),
     ]),
