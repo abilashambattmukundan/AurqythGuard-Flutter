@@ -23,7 +23,10 @@ import '../../features/schedules/schedules_page.dart';
 import '../../features/leave/leave_page.dart';
 import '../../features/manager/manager_approvals_page.dart';
 import '../../features/manager/manager_workforce_page.dart';
-import '../../features/manager/manager_assignments_page.dart';\nimport '../../features/manager/manager_schedules_page.dart';\nimport '../../features/manager/manager_dashboard_page.dart';
+import '../../features/manager/manager_assignments_page.dart';
+import '../../features/manager/manager_schedules_page.dart';
+import '../../features/manager/manager_schedule_exceptions_page.dart';
+import '../../features/manager/manager_dashboard_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
   initialLocation: '/splash',
@@ -54,7 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/leave', builder: (context, state) => const LeavePage()),
         GoRoute(path: '/manager-approvals', builder: (context, state) => const ManagerApprovalsPage()),
         GoRoute(path: '/manager-workforce', builder: (context, state) => const ManagerWorkforcePage()),
-        GoRoute(path: '/manager-assignments', builder: (context, state) => const ManagerAssignmentsPage()),\n        GoRoute(path: '/manager-schedules', builder: (context, state) => const ManagerSchedulesPage()),\n        GoRoute(path: '/manager-dashboard', builder: (context, state) => const ManagerDashboardPage()),
+        GoRoute(path: '/manager-assignments', builder: (context, state) => const ManagerAssignmentsPage()),
+        GoRoute(path: '/manager-schedules', builder: (context, state) => const ManagerSchedulesPage()),
+        GoRoute(path: '/manager-schedule-exceptions', builder: (context, state) => const ManagerScheduleExceptionsPage()),
+        GoRoute(path: '/manager-dashboard', builder: (context, state) => const ManagerDashboardPage()),
       ],
     ),
   ],
