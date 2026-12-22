@@ -27,7 +27,7 @@ class MorePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allowed = ref.watch(employeeModuleIdsProvider).valueOrNull ?? fieldEmployeeFallbackModules;
-    final visibleItems = items.where((item) => allowed.contains(item.$4)).toList();
+    final visibleItems = items.where((item) => item.$4 == 'manager-approvals' || allowed.contains(item.$4)).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
       const Text('YOUR WORKSPACE', style: TextStyle(color: AppColors.cyan, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
