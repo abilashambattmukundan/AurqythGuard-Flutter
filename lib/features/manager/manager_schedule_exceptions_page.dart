@@ -336,7 +336,7 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
               ]),
               if (fieldValue(row, ['status'], fallback: 'Pending') == 'Pending')
                 Wrap(spacing: 4, children: [
-                  TextButton(onPressed: _saving ? null : () => _edit(row), child: const Text('Edit')),
+                  TextButton(onPressed: _saving ? null : () => _edit(row), child: const Text('Edit reason')),
                   TextButton(onPressed: _saving ? null : () => _review(row, true), child: const Text('Approve')),
                   TextButton(onPressed: _saving ? null : () => _review(row, false), child: const Text('Reject')),
                   TextButton(onPressed: _saving ? null : () => _cancel(row), child: const Text('Cancel')),
