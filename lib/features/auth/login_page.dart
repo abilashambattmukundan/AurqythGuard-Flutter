@@ -50,10 +50,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ..remove('accessToken')
         ..remove('refreshToken')
         ..remove('token');
-      await ref.read(sessionStoreProvider).saveSession(
+      final sessionStore = ref.read(sessionStoreProvider);
+      await sessionStore.saveSession(
         token: token,
         refreshToken: refreshToken,
         profile: profile,
+      );
+
+      // The backend login response issues tokens only. Fetch the authoritative
+      // identity after storing the access token so manager permissions and
+      // branch scope are derived from the server, not inferred from a role.
+      final identityResponse = await dio.get('/identity/me');
+      final identity = Map<String, dynamic>.from(identityResponse.data as Map);
+      await sessionStore.saveSession(
+        token: token,
+        refreshToken: refreshToken,
+        profile: identity,
       );
       await PushRegistrationService.register(dio);
       if (mounted) context.go('/home');

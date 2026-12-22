@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/config/app_config.dart';
 import '../../core/network/employee_navigation.dart';
+import '../../core/network/manager_route_access.dart';
 import '../workmode/work_mode_gate.dart';
 
 class AppShell extends ConsumerWidget {
@@ -20,6 +21,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allowed = ref.watch(employeeModuleIdsProvider).valueOrNull ?? fieldEmployeeFallbackModules;
+    final managerPermissions = ref.watch(managerPermissionCodesProvider).valueOrNull ?? const <String>{};
     final destinations = _destinations.where((d) => d.$4.isEmpty || allowed.contains(d.$4)).toList();
     const routeModules = <String, String>{
       '/home': 'overview', '/attendance': 'attendance', '/visits': 'customers-visits',
@@ -30,7 +32,8 @@ class AppShell extends ConsumerWidget {
       '/schedules': 'schedules', '/leave': 'leave',
     };
     final requiredModule = routeModules[location];
-    final hasAccess = requiredModule == null || allowed.contains(requiredModule);
+    final hasAccess = (requiredModule == null || allowed.contains(requiredModule)) &&
+        hasManagerRouteAccess(location, managerPermissions);
     final selected = destinations.indexWhere((d) => d.$1 == location);
     return Scaffold(
       appBar: AppBar(
