@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:pointycastle/export.dart' as pc;
 
@@ -16,15 +17,11 @@ class AttendancePayloadCipher {
   final Uint8List _key;
 
   String encrypt(Map<String, dynamic> payload) {
-    final nonce = pc.SecureRandom('Fortuna')
-      ..seed(pc.KeyParameter(Uint8List.fromList(List<int>.generate(32, (_) => 0))));
-    // Use the platform CSPRNG for each nonce; never derive a nonce from payload data.
-    final iv = Uint8List(12);
-    final random = pc.FortunaRandom()
-      ..seed(pc.KeyParameter(Uint8List.fromList(List<int>.generate(32, (_) => 0))));
-    // FortunaRandom above is not seeded from a secure entropy source, so discard it.
-    // PointyCastle's platform secure random source is used below.
-    final secureNonce = _secureNonce();
+    // Dart's Random.secure delegates to the platform cryptographic RNG.
+    final secureRandom = math.Random.secure();
+    final secureNonce = Uint8List.fromList(
+      List<int>.generate(12, (_) => secureRandom.nextInt(256)),
+    );
     final cipher = pc.GCMBlockCipher(pc.AESEngine())
       ..init(true, pc.AEADParameters(pc.KeyParameter(_key), 128, secureNonce, Uint8List(0)));
     final encryptedAndTag = cipher.process(Uint8List.fromList(utf8.encode(jsonEncode(payload))));
@@ -58,12 +55,4 @@ class AttendancePayloadCipher {
     return Map<String, dynamic>.from(decoded);
   }
 
-  static Uint8List _secureNonce() {
-    final random = pc.FortunaRandom();
-    final seed = Uint8List(48);
-    final secure = pc.SecureRandom('Fortuna');
-    secure.seed(pc.KeyParameter(seed));
-    random.seed(pc.KeyParameter(seed));
-    return secure.nextBytes(12);
-  }
 }
