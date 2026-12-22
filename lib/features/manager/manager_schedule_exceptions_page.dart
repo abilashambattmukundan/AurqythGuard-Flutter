@@ -55,7 +55,7 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
     if (match == null || int.parse(match.group(1)!) > 23) {
       throw const FormatException('Enter a valid 24-hour time, such as 09:00.');
     }
-    return value.trim();
+    return '${value.trim()}:00';
   }
 
   Future<void> _create(List<Map<String, dynamic>> employees) async {
