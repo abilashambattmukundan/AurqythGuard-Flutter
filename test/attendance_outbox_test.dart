@@ -72,6 +72,46 @@ void main() {
       await second.close();
     });
 
+    test('detects tampering with indexed event metadata', () async {
+      final outbox = createOutbox();
+      await outbox.enqueue(
+        'CheckIn',
+        {'eventType': 'CheckIn', 'privateEvidence': 'bound-to-event'},
+        idempotencyKey: 'metadata-bound-1',
+      );
+      final raw = await databaseFactoryFfi.openDatabase(databasePath);
+      await raw.update(
+        'attendance_events',
+        {'event': 'CheckOut'},
+        where: 'idempotency_key = ?',
+        whereArgs: ['metadata-bound-1'],
+      );
+      await raw.close();
+
+      await expectLater(outbox.pending(), throwsA(isA<FormatException>()));
+      await outbox.close();
+    });
+
+    test('detects tampering with indexed idempotency metadata', () async {
+      final outbox = createOutbox();
+      await outbox.enqueue(
+        'CheckIn',
+        {'eventType': 'CheckIn'},
+        idempotencyKey: 'metadata-bound-2',
+      );
+      final raw = await databaseFactoryFfi.openDatabase(databasePath);
+      await raw.update(
+        'attendance_events',
+        {'idempotency_key': 'attacker-replaced-key'},
+        where: 'idempotency_key = ?',
+        whereArgs: ['metadata-bound-2'],
+      );
+      await raw.close();
+
+      await expectLater(outbox.pending(), throwsA(isA<FormatException>()));
+      await outbox.close();
+    });
+
     test('keeps the failed head and later events in order until acknowledged', () async {
       final outbox = createOutbox();
       await outbox.enqueue('CheckIn', {'eventType': 'CheckIn'},
