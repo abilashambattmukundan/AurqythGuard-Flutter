@@ -49,7 +49,7 @@ This document records the contract boundary for the native employee, manager and
 
 ## Contract gaps and follow-up
 1. **Navigation contract:** backend has no dedicated employee navigation/permission manifest. A hard-coded module list is not authorization. Add a versioned server-derived capability response before relying on role-specific navigation.
-2. **Manager role context:** request, attendance-correction, leave review and mobile-admin assignment routes are permission-gated. Mobile-admin list/create/transition branch isolation is proposed in backend PR #56 and must merge before the Flutter assignment UI is released. Schedule editing/approval and branch-scoped operational summaries remain open.
+2. **Manager role context:** request, attendance-correction and leave review routes are permission-gated. Mobile-admin list/create/transition branch isolation and the complete schedule-exception lifecycle are implemented on backend PR #56, but remain unavailable on backend main until that PR is merged. The current schedule-exception endpoints use `schedule.manage` for both management and review; a distinct `schedule.review` grant and role-matrix migration are still open. Expand branch-scoped operational analytics after the authenticated multi-branch contract tests are in place.
 3. **Attendance offline replay:** in-process queue mutations are now serialized and duplicate idempotency keys are ignored. Multi-process coordination, crash-safe replay and PostgreSQL idempotency still require integration tests; secure storage is not a transactional database.
 4. **Evidence lifecycle:** upload success/failure, malware scan state, retention, object storage and retry/reconciliation need explicit states. Do not claim evidence is attached when upload failed.
 5. **Visit command contract:** verify allowed transition names and state machine from backend implementation before sending actions.
@@ -61,7 +61,7 @@ This document records the contract boundary for the native employee, manager and
 ## Staged mobile scope
 - **Stage 0 — Contract and security:** endpoint inventory, production-safe configuration, auth refresh/revocation, permission-derived navigation and read-only CI permissions.
 - **Stage 1 — Employee foundation:** attendance/offline replay, schedules, leave, expenses/evidence, visits and employee requests.
-- **Stage 2 — Manager operations:** request approvals, attendance-correction and leave review queues, plus employee work assignment/status transitions, are wired to backend contracts. Schedule exception editing, cancellation/approval and additional operational analytics remain open.
+- **Stage 2 — Manager operations:** request approvals, attendance-correction and leave review queues, employee work assignment/status transitions, and schedule exception create/edit/review/cancel flows are implemented in Flutter. Assignment branch isolation and the schedule-exception lifecycle depend on backend PR #56; separate `schedule.review` permission and expanded operational analytics remain open.
 - **Stage 3 — Field operations:** CRM lead follow-up, visit evidence, route execution, location evidence and offline recovery.
 - **Stage 4 — Workforce insights:** role-tailored dashboards and reports, with export only where supported by backend.
 - **Stage 5 — Release hardening:** Android/iOS builds, permission audit, API contract tests, PostgreSQL integration and provider acceptance tests.
