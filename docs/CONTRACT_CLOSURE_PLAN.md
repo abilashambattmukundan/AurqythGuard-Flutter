@@ -1,0 +1,58 @@
+# Flutter ↔ backend contract closure
+
+This document records the contract boundary for the native employee, manager and field-operations client. The web application remains the comprehensive tenant/platform administration experience; Flutter must not duplicate platform-owner controls.
+
+## Canonical baseline
+- Flutter implementation baseline: `feature/mobile-auth-contract` (PR #2).
+- Backend contracts are checked against `AurqythGuard-backend/main`, not the historical backend PR #10 reference in the Flutter PR description.
+- All protected APIs remain authoritative for tenant, branch, employee and permission checks. Client-side navigation is presentation only.
+
+## Verified mobile API routes on backend main
+
+| Capability | Route | Flutter responsibility | Contract notes |
+|---|---|---|---|
+| Employee schedule | `GET /api/v1/schedules/me` | Read schedule and exceptions | Employee-scoped |
+| Attendance exceptions | `GET /api/v1/attendance/exceptions/me` | Employee exception history | Employee-scoped |
+| Approved reimbursements | `GET /api/v1/reimbursements/me` | Employee reimbursement view | Approved claims only |
+| Assigned CRM leads | `GET /api/v1/crm/leads/me` | Assigned lead list | Employee-scoped |
+| Lead follow-up | `POST /api/v1/crm/leads/{leadId}/follow-ups/me` | Schedule follow-up | Lead must belong to employee |
+| Visit location | `POST /api/v1/visits/me/{visitId}/location` | Explicit location evidence | Backend route exists; capture only on explicit visit action |
+| Visit evidence | `POST /api/v1/visits/me/{visitId}/evidence` | Upload evidence | Multipart; storage/retention controls remain deployment requirements |
+| Visit evidence download | `GET /api/v1/visits/me/{visitId}/evidence/{evidenceId}` | Download evidence | Employee/tenant scoped |
+| Expense evidence | `POST /api/v1/expenses/me/{expenseId}/evidence` | Upload receipt | Upload is separate from claim; expose retry/reconciliation |
+| Expense evidence download | `GET /api/v1/expenses/me/{expenseId}/evidence/{evidenceId}` | Download receipt | Employee/tenant scoped |
+| Manager mobile workspace | `GET /api/v1/mobile/admin/{category}` | Read assigned work items | Requires `request.manage` |
+| Manager assign work | `POST /api/v1/mobile/admin` | Assign employee work | Requires `request.manage` |
+| Manager transition | `PATCH /api/v1/mobile/admin/{category}/{id}` | Transition assigned work | Requires `request.manage`; invalid transitions return conflict |
+| Employee requests | `GET/POST /api/v1/requests/me` | Submit and track requests | Employee-scoped |
+| Manager request inbox | `GET /api/v1/requests` | Review employee requests | Requires `request.manage`; page/pageSize |
+| Manager decision | `POST /api/v1/requests/{requestId}/resolve` | Approve/reject with note | Requires `request.manage`; one-time resolution |
+| Publish employee notification | `POST /api/v1/notifications` | Manager communication | Requires `employee.manage` |
+| Customer email challenge | `POST /api/v1/customer-verifications/challenges` | Email possession challenge | Rate limited; not legal identity verification |
+| Customer email verify | `POST /api/v1/customer-verifications/{id}/verify` | Complete email challenge | Rate limited |
+| Document acknowledgement | `POST /api/v1/documents/me/{documentId}/acknowledge` | Acknowledge document version | Not a certificate-backed digital signature |
+| Privacy preferences | `GET/PUT /api/v1/privacy/me` | Read/update preferences | Employee-scoped |
+| Push token | `POST /api/v1/devices/push-token` | Register device token | Provider delivery needs Firebase/APNs and server credentials |
+| Push devices | `GET/DELETE /api/v1/devices/push-token/me` | View/revoke device registration | Employee-scoped |
+
+## Contract gaps and follow-up
+1. **Navigation contract:** backend has no dedicated employee navigation/permission manifest. A hard-coded module list is not authorization. Add a versioned server-derived capability response before relying on role-specific navigation.
+2. **Manager role context:** request approval routes are permission-gated, but manager dashboards need explicit branch scope and employee display metadata. Never infer access from local role labels.
+3. **Attendance offline replay:** verify atomic idempotency and concurrent replay against PostgreSQL integration tests. A secure-storage JSON list alone is not a transactional queue.
+4. **Evidence lifecycle:** upload success/failure, malware scan state, retention, object storage and retry/reconciliation need explicit states. Do not claim evidence is attached when upload failed.
+5. **Visit command contract:** verify allowed transition names and state machine from backend implementation before sending actions.
+6. **CRM:** employee lead and follow-up APIs are not a full customer/campaign administration contract.
+7. **Platform controls:** tenant onboarding, subscriptions, billing, payment provider administration, security telemetry and platform-wide compliance remain web-first.
+8. **Signing:** employee acknowledgement is not a legally qualified electronic signature. Signing provider lifecycle and template governance remain web-first.
+9. **Push delivery:** token registration does not prove APNs/FCM delivery. Validate provider credentials, lifecycle and telemetry.
+
+## Staged mobile scope
+- **Stage 0 — Contract and security:** endpoint inventory, production-safe configuration, auth refresh/revocation, permission-derived navigation and read-only CI permissions.
+- **Stage 1 — Employee foundation:** attendance/offline replay, schedules, leave, expenses/evidence, visits and employee requests.
+- **Stage 2 — Manager operations:** request approvals, employee work assignment/transitions, attendance exception review, leave/schedule approvals and scoped operational summaries.
+- **Stage 3 — Field operations:** CRM lead follow-up, visit evidence, route execution, location evidence and offline recovery.
+- **Stage 4 — Workforce insights:** role-tailored dashboards and reports, with export only where supported by backend.
+- **Stage 5 — Release hardening:** Android/iOS builds, permission audit, API contract tests, PostgreSQL integration and provider acceptance tests.
+
+## Validation policy
+A green Flutter static-analysis/test run does not prove backend compatibility. Release acceptance requires Flutter analyze/tests, Android build, iOS simulator build, backend unit/integration tests, and authenticated integration tests against a migrated backend environment. Never merge or deploy based only on a generated demo build.
