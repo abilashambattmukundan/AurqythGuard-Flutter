@@ -107,14 +107,39 @@ class AttendanceOutbox {
     return Uint8List.fromList(key.bytes);
   }
 
-  Future<String> _encryptPayload(Map<String, dynamic> payload) async {
-    return AttendancePayloadCipher(await _authenticatedEncryptionKey()).encrypt(payload);
+  Future<String> _encryptPayload(
+    Map<String, dynamic> payload, {
+    required String event,
+    required String idempotencyKey,
+  }) async {
+    // Bind the indexed SQLite metadata to the authenticated ciphertext. The
+    // columns remain searchable, but any local tampering is detected on read.
+    return AttendancePayloadCipher(await _authenticatedEncryptionKey()).encrypt({
+      '__outboxMetadata': {
+        'event': event,
+        'idempotencyKey': idempotencyKey,
+      },
+      'payload': payload,
+    });
   }
 
-  Future<Map<String, dynamic>> _decryptPayload(String value) async {
+  Future<Map<String, dynamic>> _decryptPayload(
+    String value, {
+    required String event,
+    required String idempotencyKey,
+  }) async {
     final envelope = jsonDecode(value) as Map<String, dynamic>;
+    Map<String, dynamic> decodedPayload;
     if (envelope['version'] == 2 && envelope['algorithm'] == 'A256GCM') {
-      return AttendancePayloadCipher(await _authenticatedEncryptionKey()).decrypt(value);
+      final decoded = AttendancePayloadCipher(await _authenticatedEncryptionKey()).decrypt(value);
+      final metadata = decoded['__outboxMetadata'];
+      if (metadata is! Map ||
+          metadata['event'] != event ||
+          metadata['idempotencyKey'] != idempotencyKey ||
+          decoded['payload'] is! Map) {
+        throw const FormatException('Attendance outbox metadata authentication failed.');
+      }
+      return Map<String, dynamic>.from(decoded['payload'] as Map);
     }
 
     // Read the previous AES-CBC envelope so existing offline events survive
@@ -133,7 +158,8 @@ class AttendanceOutbox {
     if (decoded is! Map) {
       throw const FormatException('Attendance payload must be an object.');
     }
-    return Map<String, dynamic>.from(decoded);
+    decodedPayload = Map<String, dynamic>.from(decoded);
+    return decodedPayload;
   }
 
   Future<List<Map<String, dynamic>>> pending() => _exclusive(() async {
@@ -148,6 +174,8 @@ class AttendanceOutbox {
             'event': row['event'],
             'payload': await _decryptPayload(
               row['encrypted_payload'] as String,
+              event: row['event'] as String,
+              idempotencyKey: row['idempotency_key'] as String,
             ),
             'queuedAt': row['queued_at'],
           });
@@ -172,7 +200,11 @@ class AttendanceOutbox {
         await db.transaction((txn) async {
           // Key creation occurs while SQLite owns the write transaction, so
           // concurrent instances cannot race and persist different first keys.
-          final encrypted = await _encryptPayload(payload);
+          final encrypted = await _encryptPayload(
+            payload,
+            event: event,
+            idempotencyKey: idempotencyKey,
+          );
           await txn.insert(
             _table,
             {
@@ -205,6 +237,8 @@ class AttendanceOutbox {
             'event': row['event'],
             'payload': await _decryptPayload(
               row['encrypted_payload'] as String,
+              event: row['event'] as String,
+              idempotencyKey: row['idempotency_key'] as String,
             ),
             'queuedAt': row['queued_at'],
           };
