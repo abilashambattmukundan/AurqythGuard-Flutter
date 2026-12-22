@@ -112,6 +112,109 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
     }
   }
 
+
+  Future<String?> _askText(String title, {String initial = '', bool required = false}) async {
+    final controller = TextEditingController(text: initial);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          decoration: const InputDecoration(labelText: 'Reason / note'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (required && text.isEmpty) return;
+              Navigator.of(dialogContext).pop(text);
+            },
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return value;
+  }
+
+  Future<void> _review(Map<String, dynamic> row, bool approve) async {
+    final id = fieldValue(row, ['id'], fallback: '');
+    if (id.isEmpty || id == '—') return;
+    final note = await _askText(approve ? 'Approve exception' : 'Reject exception');
+    if (note == null || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(apiRepositoryProvider).dio.post('/schedule-exceptions/$id/review',
+        data: {'approve': approve, 'note': note.isEmpty ? null : note});
+      if (!mounted) return;
+      setState(() => _exceptionsFuture = _exceptions());
+      _message(approve ? 'Schedule exception approved.' : 'Schedule exception rejected.');
+    } catch (error) {
+      _message('Review failed: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _cancel(Map<String, dynamic> row) async {
+    final id = fieldValue(row, ['id'], fallback: '');
+    if (id.isEmpty || id == '—') return;
+    final reason = await _askText('Cancel schedule exception', required: true);
+    if (reason == null || !mounted) return;
+    if (reason.trim().isEmpty) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(apiRepositoryProvider).dio.post('/schedule-exceptions/$id/cancel',
+        data: {'reason': reason.trim()});
+      if (!mounted) return;
+      setState(() => _exceptionsFuture = _exceptions());
+      _message('Schedule exception cancelled.');
+    } catch (error) {
+      _message('Cancellation failed: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _edit(Map<String, dynamic> row) async {
+    final id = fieldValue(row, ['id'], fallback: '');
+    if (id.isEmpty || id == '—') return;
+    final reason = await _askText('Edit pending exception', initial: fieldValue(row, ['reason'], fallback: ''));
+    if (reason == null || !mounted) return;
+    if (reason.trim().isEmpty) {
+      _message('A reason is required.');
+      return;
+    }
+    final date = fieldValue(row, ['date'], fallback: '');
+    final type = fieldValue(row, ['type'], fallback: '');
+    final start = fieldValue(row, ['startTime'], fallback: '');
+    final end = fieldValue(row, ['endTime'], fallback: '');
+    setState(() => _saving = true);
+    try {
+      await ref.read(apiRepositoryProvider).dio.put('/schedule-exceptions/$id', data: {
+        'date': date.split('T').first,
+        'type': type,
+        'reason': reason.trim(),
+        'startTime': start.isEmpty || start == '—' ? null : start,
+        'endTime': end.isEmpty || end == '—' ? null : end,
+      });
+      if (!mounted) return;
+      setState(() => _exceptionsFuture = _exceptions());
+      _message('Schedule exception updated.');
+    } catch (error) {
+      _message('Update failed: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   void dispose() {
     _reason.dispose();
@@ -225,13 +328,29 @@ class _ManagerScheduleExceptionsPageState extends ConsumerState<ManagerScheduleE
               if (fieldValue(row, ['startTime'], fallback: '').isNotEmpty && fieldValue(row, ['startTime'], fallback: '') != '—')
                 Text('${fieldValue(row, ['startTime'])} – ${fieldValue(row, ['endTime'])}', style: const TextStyle(fontSize: 12)),
               Text(fieldValue(row, ['reason']), style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 2, children: [
+                Chip(label: Text(fieldValue(row, ['status'], fallback: 'Pending'))),
+                if (fieldValue(row, ['reviewNote'], fallback: '').isNotEmpty && fieldValue(row, ['reviewNote'], fallback: '') != '—')
+                  Chip(label: Text('Review: ${fieldValue(row, ['reviewNote'])}')),
+              ]),
+              if (fieldValue(row, ['status'], fallback: 'Pending') == 'Pending')
+                Wrap(spacing: 4, children: [
+                  TextButton(onPressed: _saving ? null : () => _edit(row), child: const Text('Edit')),
+                  TextButton(onPressed: _saving ? null : () => _review(row, true), child: const Text('Approve')),
+                  TextButton(onPressed: _saving ? null : () => _review(row, false), child: const Text('Reject')),
+                  TextButton(onPressed: _saving ? null : () => _cancel(row), child: const Text('Cancel')),
+                ])
+              else if (fieldValue(row, ['status']) == 'Approved')
+                Align(alignment: Alignment.centerLeft, child: TextButton(
+                  onPressed: _saving ? null : () => _cancel(row), child: const Text('Cancel approved exception'))),
               Text(fieldValue(row, ['branchName']), style: const TextStyle(color: AppColors.muted, fontSize: 10)),
             ])),
           )).toList());
         },
       ),
       const SizedBox(height: 8),
-      const Text('The current backend contract supports listing and creating exceptions only. Editing, cancellation and approval require additional backend lifecycle endpoints.',
+      const Text('Pending exceptions can be edited, approved or rejected. Pending and approved exceptions can be cancelled; every transition is validated and audited by the backend.',
         style: TextStyle(color: AppColors.muted, fontSize: 10)),
     ],
   );
