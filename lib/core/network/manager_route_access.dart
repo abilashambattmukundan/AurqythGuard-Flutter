@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../storage/session_store.dart';
+
 /// Client-side navigation guard for manager-only screens.
 ///
 /// This is a presentation gate only. Every manager API continues to enforce
@@ -22,3 +25,8 @@ bool hasManagerRouteAccess(String path, Set<String> permissionCodes) {
   if (requiredAny == null) return true;
   return requiredAny.any(permissionCodes.contains);
 }
+
+final managerPermissionCodesProvider = FutureProvider<Set<String>>((ref) async {
+  final profile = await SessionStore().readProfile();
+  return parsePermissionCodes(profile);
+});
