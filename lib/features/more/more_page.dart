@@ -11,7 +11,7 @@ class MorePage extends ConsumerWidget {
     ('Requests','/requests',Icons.calendar_month_outlined,'my-requests'),
     ('Manager approvals','/manager-approvals',Icons.approval_outlined,'manager-approvals'),
     ('Workforce review','/manager-workforce',Icons.fact_check_outlined,'manager-workforce'),
-    ('Work assignments','/manager-assignments',Icons.assignment_ind_outlined,'manager-assignments'),
+    ('Work assignments','/manager-assignments',Icons.assignment_ind_outlined,'manager-assignments'),\n    ('Schedule management','/manager-schedules',Icons.calendar_month_outlined,'manager-schedules'),
     ('Payslips','/payslips',Icons.receipt_long_outlined,'my-payslips'),
     ('Documents','/documents',Icons.description_outlined,'my-documents'),
     ('Expenses','/expenses',Icons.payments_outlined,'expenses'),
@@ -29,7 +29,7 @@ class MorePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allowed = ref.watch(employeeModuleIdsProvider).valueOrNull ?? fieldEmployeeFallbackModules;
-    final visibleItems = items.where((item) => item.$4 == 'manager-approvals' || item.$4 == 'manager-workforce' || item.$4 == 'manager-assignments' || allowed.contains(item.$4)).toList();
+    final visibleItems = items.where((item) => item.$4 == 'manager-approvals' || item.$4 == 'manager-workforce' || item.$4 == 'manager-assignments' || item.$4 == 'manager-schedules' || allowed.contains(item.$4)).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
       const Text('YOUR WORKSPACE', style: TextStyle(color: AppColors.cyan, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
