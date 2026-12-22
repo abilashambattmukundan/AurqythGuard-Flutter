@@ -7,6 +7,7 @@ import 'demo_api_interceptor.dart';
 final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore());
 
 final dioProvider = Provider<Dio>((ref) {
+  AppConfig.validateRuntimeConfig();
   final store = ref.watch(sessionStoreProvider);
   final dio = Dio(BaseOptions(
     baseUrl: AppConfig.apiBaseUrl,
