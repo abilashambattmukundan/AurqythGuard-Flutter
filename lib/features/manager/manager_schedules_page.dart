@@ -45,7 +45,7 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
-  String _time(String value) {
+  Map<String, dynamic>? _byId(List<Map<String, dynamic>> rows, String id) {\n    for (final row in rows) {\n      if (fieldValue(row, ['id'], fallback: '') == id) return row;\n    }\n    return null;\n  }\n\n  String _time(String value) {
     final match = RegExp(r'^([0-2][0-9]):([0-5][0-9])$').firstMatch(value.trim());
     if (match == null || int.parse(match.group(1)!) > 23) {
       throw const FormatException('Use 24-hour HH:mm time, for example 09:00.');
@@ -59,13 +59,13 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
       _message('Select an employee first.');
       return;
     }
-    final employee = employees.where((e) => fieldValue(e, ['id'], fallback: '') == employeeId).firstOrNull;
+    final employee = _byId(employees, employeeId);
     if (employee == null) {
       _message('Selected employee is no longer available. Refresh and try again.');
       return;
     }
     final branchId = fieldValue(employee, ['branchId'], fallback: '');
-    final branch = branches.where((b) => fieldValue(b, ['id'], fallback: '') == branchId).firstOrNull;
+    final branch = _byId(branches, branchId);
     if (branch == null) {
       _message('The employee branch or its time zone is unavailable.');
       return;
