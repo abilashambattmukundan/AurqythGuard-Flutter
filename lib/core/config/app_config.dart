@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 class AppConfig {
   AppConfig._();
+
   /// Demo mode must be explicitly enabled for local sample data.
   static const bool demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: false);
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://localhost/api/v1');
@@ -14,10 +15,28 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 25);
 
   static void validateRuntimeConfig() {
-    if (demoMode) return;
-    validateApiBaseUrl(apiBaseUrl, releaseBuild: kReleaseMode);
+    validateReleaseConfig(
+      demoMode: demoMode,
+      apiBaseUrl: apiBaseUrl,
+      releaseBuild: kReleaseMode,
+    );
   }
 
+  /// Keeps demo mode available for local development but never for release artifacts.
+  @visibleForTesting
+  static void validateReleaseConfig({
+    required bool demoMode,
+    required String apiBaseUrl,
+    required bool releaseBuild,
+  }) {
+    if (releaseBuild && demoMode) {
+      throw StateError('Demo mode is forbidden in release builds. Build with --dart-define=DEMO_MODE=false.');
+    }
+    if (demoMode) return;
+    validateApiBaseUrl(apiBaseUrl, releaseBuild: releaseBuild);
+  }
+
+  @visibleForTesting
   static void validateApiBaseUrl(String value, {required bool releaseBuild}) {
     final uri = Uri.tryParse(value);
     if (uri == null || !uri.hasAuthority || uri.host.isEmpty ||
