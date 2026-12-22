@@ -159,7 +159,7 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
               const SizedBox(height: 10),
               if (active.isEmpty) const Text('No active employees are available in your branch scope.')
               else DropdownButtonFormField<String>(
-                value: selectedId,
+                initialValue: selectedId,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Employee'),
                 items: active.map((e) {
@@ -170,7 +170,7 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<int>(
-                value: _day,
+                initialValue: _day,
                 decoration: const InputDecoration(labelText: 'Day of week'),
                 items: List.generate(7, (i) => DropdownMenuItem(value: i, child: Text(_days[i]))),
                 onChanged: (value) { if (value != null) setState(() => _day = value); },
@@ -209,10 +209,12 @@ class _ManagerSchedulesPageState extends ConsumerState<ManagerSchedulesPage> {
         future: _schedulesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()));
-          if (snapshot.hasError) return GlassCard(child: Column(children: [
+          if (snapshot.hasError) {
+            return GlassCard(child: Column(children: [
             Text('Schedules unavailable: ${snapshot.error}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             TextButton(onPressed: () => setState(() => _schedulesFuture = _load('/schedules')), child: const Text('Retry')),
           ]));
+          }
           final rows = snapshot.data ?? [];
           if (rows.isEmpty) return const GlassCard(child: Text('No weekly schedules found in your permitted branches.'));
           return Column(children: rows.map((row) => Padding(
